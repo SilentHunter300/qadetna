@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>قعدتنا</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9e1b32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="قعدتنا">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<!-- claude:search content="لعبة أسئلة لاتنين مخطوبين بالعامية المصرية: 36 قعدة في 6 مودات، كل قعدة فيها 8 كروت أسئلة بتتدرج من خفيف لعميق. الاتنين يفتحوها على موبايلين ويقلبوا نفس الكارت سوا، ويقدروا يعدلوا الأسئلة ويضيفوا كروت ويحفظوا ملاحظات. شبه كروت المحادثة للأزواج. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf4ef,#170a0e);--ink:light-dark(#2a1015,#f6e9e4);--soft:light-dark(#7a5a60,#c9aab0);--red:#9e1b32;--card:light-dark(#fff,#2a1419);--line:light-dark(#ecdcd6,#3d2228);--gold:#f2b705}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lalezar,"IBM Plex Sans Arabic",sans-serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:0}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 22px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:44px}
+header p{margin:2px 0 0;opacity:.85;font-size:15px}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);padding:6px 12px;border-radius:999px;font-size:14px;min-height:44px}
+.pill i{width:10px;height:10px;border-radius:50%;background:#bbb;flex:none}
+.pill.on i{background:#7CFC9A}
+.pill input{width:20px;height:20px;accent-color:var(--gold)}
+</style>
+<header><div class="wrap">
+  <div><h1>قعدتنا</h1><p>يوسف ونسمة · 36 قعدة · 288 كارت</p></div>
+  <label class="pill" id="pill"><i></i><span id="sync">بيتصل…</span><input type="checkbox" id="together" checked aria-label="نلعب سوا على موبايلين"></label>
+</div></header>
+
+<style>
+main{padding:20px 0 60px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.back{background:var(--card);border:1px solid var(--line);padding:0 16px}
+.top h2{font-size:30px}
+.moods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mood{color:#fff;text-align:start;padding:18px 16px;border-radius:20px;min-height:130px;display:flex;flex-direction:column;justify-content:space-between}
+.mood h3{font-size:28px}
+.mood small{opacity:.9;font-size:14px}
+.bar{height:6px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden;margin-top:8px}
+.bar b{display:block;height:100%;background:#fff}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.quick button{background:var(--card);border:1px solid var(--line);padding:14px;font-weight:700}
+.list{display:grid;gap:10px}
+.ses{background:var(--card);border:1px solid var(--line);text-align:start;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ses b{font-weight:700}.ses span{color:var(--soft);font-size:14px;flex:none}
+.ses.done span{color:#2e8b57}
+</style>
+<main class="wrap" id="app"></main>
+
+<style>
+.stage{border-radius:28px;padding:22px 18px 18px;color:#fff;margin-bottom:14px}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.dots button{width:14px;height:14px;min-height:14px;border-radius:50%;background:rgba(255,255,255,.35);padding:0}
+.dots button.now{background:#fff;transform:scale(1.25)}
+.qcard{background:var(--card);color:var(--ink);border-radius:22px;padding:22px 20px;min-height:260px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.chip{align-self:flex-start;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.l1{background:#e3f4e8;color:#1d6b38}.l2{background:#fff3cd;color:#8a5a00}.l3{background:#fde2e4;color:#9e1b32}.l0{background:#e8e6f6;color:#3b3486}.lx{background:#e0f2f7;color:#16627a}
+.qtext{font-size:25px;line-height:1.5;font-weight:700;flex:1}
+.qcard textarea{width:100%;min-height:64px;font:16px/1.5 inherit;font-family:inherit;border:1px dashed var(--line);border-radius:12px;padding:10px;background:transparent;color:inherit;resize:vertical}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.nav button{background:rgba(255,255,255,.18);color:#fff;font-weight:700}
+.nav .next{background:#fff;color:var(--red)}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tools button{background:var(--card);border:1px solid var(--line);font-size:14px;padding:6px}
+.tools .fav.on{background:var(--gold);color:#2a1015;border-color:var(--gold)}
+.finish{width:100%;margin-top:10px;background:var(--red);color:#fff;font-weight:700}
+.empty{color:var(--soft);text-align:center;padding:30px 10px}
+.fitem{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.fitem small{color:var(--soft)}.fitem p{margin:6px 0 0;font-weight:700}.fitem em{display:block;margin-top:6px;font-style:normal;color:var(--soft);white-space:pre-wrap}
+dialog{border:0;border-radius:22px;padding:20px;width:min(520px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(20,5,10,.55)}
+dialog textarea{width:100%;min-height:120px;font:17px/1.6 inherit;font-family:inherit;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:inherit}
+dialog .row{display:flex;gap:10px;margin-top:12px}
+dialog .row button{flex:1;background:var(--bg);border:1px solid var(--line)}
+dialog .row .ok{background:var(--red);color:#fff;border-color:var(--red)}
+.toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#2a1015;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+<dialog id="dlg"><h3 id="dlgT" style="font-size:24px;margin-bottom:10px"></h3><textarea id="dlgIn"></textarea><div class="row"><button class="ok" id="dlgOk">حفظ</button><button id="dlgNo">إلغاء</button></div></dialog>
+<div class="toast" id="toast"></div>
+
+<style>
+.setup{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding:40px 16px}
+.setup .box{max-width:460px;margin:0 auto;display:grid;gap:14px}
+.setup h2{font-size:34px;color:var(--red)}
+.setup p{margin:0;color:var(--soft)}
+.setup .who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.setup button{background:var(--card);border:1px solid var(--line);font-weight:700;padding:12px}
+.setup button.sel,.setup .main{background:var(--red);color:#fff;border-color:var(--red)}
+.setup input{width:100%;font:16px inherit;font-family:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;direction:ltr;text-align:center}
+.linkbox{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:12px;direction:ltr;word-break:break-all;font-size:14px}
+</style>
+<div class="setup" id="setup" hidden><div class="box">
+  <h2>أهلاً بيكم في قعدتنا</h2>
+  <p>أنت مين؟</p>
+  <div class="who"><button data-me="يوسف">يوسف</button><button data-me="نسمة">نسمة</button></div>
+  <div id="roomPart" hidden>
+    <p style="margin-bottom:10px">أول مرة؟ اعمل قعدة جديدة وابعت اللينك للتاني. عندك كود؟ اكتبه.</p>
+    <button class="main" id="newRoom" style="width:100%">اعمل قعدة جديدة</button>
+    <p style="margin:12px 0 6px;text-align:center">أو</p>
+    <input id="codeIn" placeholder="الكود السري" autocomplete="off">
+    <button id="useCode" style="width:100%;margin-top:8px">ادخل بالكود</button>
+  </div>
+</div></div>
+
+<script>
+/* ===== اتنين بس محتاجين يتغيروا: من Supabase > Project Settings > API ===== */
+const SUPABASE_URL="https://uvbthggvexytwrmagagg.supabase.co";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2YnRoZ2d2ZXh5dHdybWFnYWdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzUxNzEsImV4cCI6MjExMjE1MTE3MX0.iwyRAhYmI7_rBGv4W0aJewLyQiw1r_zC99qFy77ZVC8";
+</script>
+<script>
+const M=[
+{t:"نضحك سوا",c:"#e08a00",ss:[
+{t:"مواقف محرجة",q:["إيه أكتر موقف محرج حصلك في المدرسة؟","مرة قلت كلمة في مكان غلط وندمت عليها؟","أكتر موقف اتكسفت فيه قدام عيلتك أو عيلتي؟","حاجة عملتها وأنت فاكر محدش شايفك وطلع حد شايفك؟","موقف ضحكت فيه في وقت مكانش ينفع تضحك فيه خالص؟","إيه أغرب حاجة صدقتها وأنت صغير؟","موقف محرج لسه بيضايقك لما تفتكره… تحب نضحك عليه سوا؟","قول موقف محرج حصلنا إحنا الاتنين وبقى ذكرى حلوة."]},
+{t:"عيلتك وهي بتهزر",q:["مين أكتر واحد دمه خفيف في عيلتك؟","إيه الجملة اللي مامتك بتقولها دايماً؟","أشهر خناقة على الريموت أو الأكل في بيتكم؟","مين في العيلة بيحكي نفس الحكاية كل مرة؟","إيه أغرب عادة في عزومات عيلتك؟","لو عيلتك مسلسل، اسمه إيه؟ وكل واحد هيعمل دور مين؟","حاجة من هزار عيلتك نفسك ننقلها لبيتنا؟","مين من عيلتي ارتحتله أكتر لحد دلوقتي، وليه؟"]},
+{t:"أكل وخناقات أكل",q:["أكلة لو قدامك مش هتقدر تقاومها؟","أكلة الناس كلها بتحبها وأنت لأ؟","أحسن أكلة أكلتها من إيد حد في عيلتك؟","أغرب خلطة أكل بتحبها؟","فطار الجمعة عندكم شكله إيه؟","مين اللي هيطبخ في بيتنا؟ وإيه أول أكلة نفسك فيها مني؟","أكلة مرتبطة عندك بذكرى أو بشخص معين؟","نختار أكلة تبقى «أكلتنا» إحنا الاتنين."]},
+{t:"لو كنا…",q:["لو بقينا مشهورين فجأة، هنبقى مشهورين بإيه؟","لو هتعيش جوه فيلم مصري قديم، تختار أنهي فيلم؟","لو معاك قوة خارقة يوم واحد، هتعمل بيها إيه؟","لو كسبنا مليون جنيه بكرة، أول حاجة نعملها؟","لو بدلنا الأدوار يوم كامل، أول حاجة هتعملها مكاني؟","لو هنفتح مشروع سوا، يبقى إيه؟","لو رجعت 10 سنين ورا، تقول لنفسك إيه؟","لو علاقتنا أغنية، تبقى أنهي أغنية؟"]},
+{t:"طفولتنا",q:["كنت عايز تطلع إيه وأنت صغير؟","أحلى لعبة كنت بتلعبها في الشارع أو البيت؟","كرتون كنت بتستناه كل يوم؟","أكتر عقاب خدته وكنت تستاهله؟","كنت طفل هادي ولا شقي؟ احكي موقف يثبت دا.","مين كان أقرب حد ليك وأنت صغير؟","حاجة من طفولتك نفسك ولادنا يعيشوها؟","لو قابلت نفسك وأنت عندك 8 سنين، هتقوله إيه عني؟"]},
+{t:"عادات غريبة",q:["عادة غريبة عندك محدش يعرفها؟","بتنام إزاي؟ على جنب معين؟ بطانية في عز الصيف؟","حاجة لازم تتعمل بطريقة معينة وإلا تتضايق؟","أغرب حاجة بتخاف منها؟","صوت أو ريحة بتضايقك جداً؟","عادة عندي لاحظتها وشايفها غريبة؟","عادة عندك نفسك تبطلها؟","عادة صغيرة نفسنا نعملها سوا كل يوم."]}]},
+{t:"نكتشف بعض",c:"#1f7a8c",ss:[
+{t:"يومك العادي",q:["أول حاجة بتعملها لما تصحى؟","أحلى وقت في يومك؟","إيه اللي بيبوّظ يومك من أوله؟","بتحب تقضي الويك إند إزاي لو لوحدك؟","إمتى بتحس إنك محتاج تبقى لوحدك؟","حاجة صغيرة لو عملتهالك تفرق في يومك؟","يومك المثالي بعد الجواز شكله إيه من الصبح لبالليل؟","حاجة اكتشفتها عني في القعدة دي."]},
+{t:"صحابك",q:["أقدم صاحب ليك لسه على تواصل معاه؟","اتعرفت إزاي على أقرب صاحب ليك؟","إيه اللي بيخليك تثق في حد كصاحب؟","صاحب خسرته وزعلت عليه؟","صحابك بيوصفوك إزاي؟","إزاي تحب علاقتنا بصحابنا تبقى بعد الجواز؟","حاجة عمرك ما هتقبلها من صاحب؟","مين من صحابك نفسك أتعرف عليه أكتر؟"]},
+{t:"شغلك وطموحك",q:["أكتر حاجة بتحبها في شغلك؟","وأكتر حاجة بتتعبك فيه؟","وصلت للشغل اللي أنت فيه إزاي؟","أكبر نجاح عملته لحد دلوقتي وفخور بيه؟","فين شايف نفسك في الشغل بعد 5 سنين؟","إزاي تحب أدعمك لما الشغل يبقى صعب؟","لو الفلوس مش مشكلة، كنت هتشتغل إيه؟","حاجة في طموحك عايزني أفتكرها دايماً."]},
+{t:"إزاي بتزعل وتهدى",q:["إيه أكتر حاجة بتعصبك بسرعة؟","لما بتزعل، بتسكت ولا بتتكلم؟","بتحتاج قد إيه وقت عشان تهدى؟","حاجة لو عملتها وأنت زعلان بتزوّد الموضوع؟","وإيه الحاجة اللي بتهديك فعلاً؟","بتعرف تعتذر بسهولة؟ وبتعتذر إزاي؟","إيه اللي اتعلمته عن الزعل من بيتكم وأنت صغير؟","نتفق على كلمة أو إشارة معناها «محتاج أهدى شوية»."]},
+{t:"حاجات بتحبها ومبتقولهاش",q:["حاجة بتحبها بس بتتكسف تقولها؟","مجاملة نفسك تسمعها أكتر؟","هواية كان نفسك تعملها ومعملتهاش؟","حاجة بسيطة جداً بتفرّحك جداً؟","نوع الهدايا اللي بيفرّحك بجد؟","حاجة بعملها وبتحبها بس عمرك ما قلتهالي؟","حلم صغير محدش يعرفه؟","قول حاجة بتحبها فيا ومقلتهاش قبل كدا."]},
+{t:"مخاوفك",q:["حاجة كنت بتخاف منها وأنت صغير وبطلت؟","إيه اللي بيقلقك قبل النوم ساعات؟","أكبر خوف عندك في الشغل؟","بصراحة، خايف من إيه في الجواز؟","إيه اللي بيحسسك بالأمان؟","تحب أتصرف إزاي لما تبقى قلقان؟","خوف عايز تتغلب عليه السنة دي؟","حاجة أقدر أعملها تخلي خوفك أصغر."]}]},
+{t:"حكايتنا",c:"#c2185b",ss:[
+{t:"أول مرة شفنا بعض",q:["فاكر أول مرة شفتني؟ كنت لابس إيه؟","إيه أول انطباع خدته عني؟","قلت لمين أول واحد عني؟","إمتى حسيت إن في حاجة مختلفة؟","أكتر حاجة كنت قلقان منها في أول مقابلة؟","حاجة عملتها في الأول عشان تبان كويس؟","إمتى قررت إني الشخص المناسب؟","لو هنحكي قصتنا لولادنا في جملة واحدة، تبقى إيه؟"]},
+{t:"الخطوبة",q:["أحلى لحظة في يوم الخطوبة؟","حاجة حصلت يومها محدش أخد باله منها غيرك؟","كنت حاسس بإيه قبل الخطوبة بيوم؟","أصعب حاجة في فترة التحضير؟","أحلى حاجة اكتشفتها عني بعد الخطوبة؟","حاجة اتغيرت فيك من ساعة ما اتخطبنا؟","إيه اللي عايزين نعمله صح في باقي فترة الخطوبة؟","كلمة شكر لحد ساعدنا نوصل للخطوبة."]},
+{t:"أحلى يوم",q:["أحلى خروجة خرجناها لحد دلوقتي؟","أحلى مكالمة فاكرها؟","أكتر مرة ضحكنا فيها لحد ما تعبنا؟","هدية مني فرّحتك؟","لحظة حسيت فيها إني فاهمك من غير ما تتكلم؟","يوم كنت زعلان وأنا فرقت معاك فيه؟","إيه اللي خلّى اليوم دا حلو بالذات؟","نخطط لخروجة نكرر بيها أحلى يوم."]},
+{t:"أول خلاف",q:["فاكر أول خلاف بيننا كان على إيه؟","كنت حاسس بإيه وقتها؟","مين اللي صالح الأول؟","إيه اللي فهمته عني من الخلاف دا؟","حاجة نفسك لو كنت عملتها بشكل مختلف؟","إيه اللي ساعدنا نعديه؟","قاعدة نتفق عليها في الخلافات الجاية؟","حاجة بتقدّرها فيا وقت الخلاف."]},
+{t:"إيه اللي شدك ليا",q:["أول حاجة لفتت نظرك فيا؟","حاجة في شخصيتي خلتك تطمن؟","جملة قلتها وفضلت فاكرها؟","حاجة بعملها بتخليك تبتسم؟","حاجة فيا اكتشفتها متأخر وفرّحتك؟","إيه اللي بيخليك فخور إني معاك قدام الناس؟","إيه اللي بتحس إنه بيكمّلك فيا؟","3 كلمات توصفني بيهم دلوقتي."]},
+{t:"ذكريات عايزين نعملها",q:["مكان نفسنا نروحه سوا أول مرة؟","تجربة جديدة نجربها سوا: أكلة، رياضة، رحلة؟","حاجة نعملها في أول سنة جواز؟","عادة نعملها كل سنة في ذكرى خطوبتنا؟","صورة نفسنا ناخدها سوا في مكان معين؟","حاجة نتعلمها سوا؟","ذكرى نفسنا نحكيها لولادنا بعد 20 سنة؟","نختار حاجة من دول ونحدد لها ميعاد."]}]},
+{t:"نحلم سوا",c:"#3949ab",ss:[
+{t:"البيت",q:["بيتنا في الحلم شكله إيه؟","ستايل الفرش اللي بتحبه؟","أهم أوضة في البيت بالنسبة لك؟","وسط البلد والزحمة ولا بعيد وهادي؟","قريب من عيلتي ولا عيلتك ولا في النص؟","حاجة لازم تبقى في بيتنا مهما حصل؟","البيت معناه إيه بالنسبة لك أكتر من حيطان؟","نتفق على أول 3 حاجات نشتريها للبيت."]},
+{t:"السفر",q:["أحلى مكان سافرته؟","بلد نفسك تزورها أوي؟","رحلة هادية ولا رحلة مغامرة؟","بتحب تخطط لكل حاجة ولا تسيبها للظروف؟","نروح فين شهر العسل؟","رحلة نعملها مرة في العمر، زي عمرة أو حج؟","السفر غيّرك أو ممكن يغيرك إزاي؟","نحط أول رحلة على الخريطة ونحلم بميعادها."]},
+{t:"الشغل بعد الجواز",q:["تحب نشتغل إحنا الاتنين؟","إزاي نوازن بين الشغل والبيت؟","لو جت فرصة شغل في بلد تانية؟","أكتر حاجة ممكن تضغط علينا من الشغل؟","إزاي ندعم أحلام بعض في الشغل؟","لو حد فينا عايز يغير مجاله أو يبدأ مشروع؟","النجاح بالنسبة لك: فلوس، وقت، ولا استقرار؟","وعد صغير لبعض عن الشغل والبيت."]},
+{t:"الأطفال",q:["نفسك في أطفال؟ وإمتى تقريباً؟","ولاد ولا بنات ولا مش فارقة؟","أسامي بتحبها؟","اتربيت إزاي، وإيه اللي عايز تكرره؟","وإيه اللي مش عايز تكرره؟","مين فينا هيبقى الحازم ومين الحنين؟","أهم قيمة عايز ولادنا يكبروا عليها؟","نتخيل أول يوم مدرسة لابننا أو بنتنا."]},
+{t:"حياتنا بعد 10 سنين",q:["ساكنين فين؟","بنشتغل إيه؟","يوم الجمعة عندنا شكله إيه؟","أكتر حاجة عايزين نكون حققناها؟","حاجة نفسنا متتغيرش فينا؟","هنكون بنتعامل مع خلافاتنا إزاي ساعتها؟","إيه اللي ممكن يبعدنا عن الصورة دي، وإزاي نحمي نفسنا منه؟","جملة نقولها لنفسنا بعد 10 سنين."]},
+{t:"أحلام كل واحد لوحده",q:["حلم ليك من قبل ما تعرفني؟","حاجة نفسك تتعلمها؟","مكان نفسك تروحه لوحدك أو مع صحابك؟","هدف شخصي للسنة دي؟","حلم سبته وعايز ترجعله؟","أساعدك فيه إزاي من غير ما أضغط عليك؟","ممكن تضحي بإيه عشان حلمك؟","نكتب حلم لكل واحد ونراجعه بعد سنة."]}]},
+{t:"نقرب أكتر",c:"#d35400",ss:[
+{t:"لغة الحب",q:["إيه اللي بيحسسك إنك محبوب أكتر: كلام، وقت، هدايا، مساعدة، ولا اهتمام بالتفاصيل؟","حاجة عملتهالك وحسيت فيها بالحب؟","بتعبّر عن حبك إزاي عادة؟","كلمة بتحب تسمعها مني؟","الحب كان بيتقال إزاي في بيتكم؟","حاجة بعملها وأنا فاكرها حب وأنت مش حاسسها كدا؟","إيه اللي بيحسسك إنك متشاف ومتقدّر؟","كل واحد يختار حاجة يعملها للتاني الأسبوع دا."]},
+{t:"إزاي نتصالح",q:["بعد الخلاف، تحب نتكلم على طول ولا بعد شوية؟","أنهي طريقة اعتذار بتوصلك أكتر؟","إيه اللي بيحسسك إن الصلح بجد مش مجاملة؟","تحب حد يتدخل بيننا لو اختلفنا؟","جملة بتطفي الخلاف عندك؟","وجملة بتولّعه؟","ننام زعلانين ولا لأ؟","نكتب «خطة صلح» من 3 خطوات."]},
+{t:"وقت الضغط",q:["أكتر حاجة بتضغطك الفترة دي؟","لما بتتضغط، بيبان عليك إزاي؟","تحب أسألك ولا أستناك تتكلم؟","حاجة اتعملت لك في وقت صعب وساعدتك؟","إزاي نخلي الضغط ميطلعش على بعض؟","أصعب فترة عديت بيها في حياتك؟","مين أو إيه اللي سندك فيها؟","نتفق على حاجة نعملها لما حد فينا يبقى مضغوط."]},
+{t:"الدين وعلاقتنا بربنا",q:["علاقتك بربنا شكلها إيه دلوقتي؟","عبادة بتحس فيها براحة أكتر؟","شخص أثّر فيك دينياً؟","إزاي نساعد بعض نقرب من ربنا؟","حاجة نفسنا نعملها سوا: صلاة، قراءة، صيام؟","عايز الدين يبقى إزاي في بيتنا وتربية ولادنا؟","إمتى حسيت إن ربنا قريب منك جداً؟","نختار عادة إيمانية صغيرة نبدأها سوا."]},
+{t:"الغيرة والثقة",q:["أنت غيور قد إيه من 1 لـ 10؟","إيه اللي ممكن يخليك تغير؟","إيه اللي بيبني الثقة عندك؟","وإيه اللي ممكن يهزها؟","الموبايل والسوشيال ميديا: إيه الحدود المريحة لك؟","زمايل الشغل والصحاب من الجنس التاني: نتعامل إزاي؟","لو حسيت بغيرة، تحب أعرف إزاي؟","نتفق على قاعدتين للثقة بيننا."]},
+{t:"المساحة الشخصية",q:["بتحتاج قد إيه وقت لنفسك؟","بتعمل إيه في الوقت دا؟","حاجة شخصية تحب تفضل ليك لوحدك؟","الخروج مع الصحاب بعد الجواز: إزاي؟","أعرف إزاي إنك محتاج مساحة من غير ما حد يزعل؟","الفرق بين المساحة والبعد بالنسبة لك؟","حاجة ممكن تحسسك إنك مخنوق في العلاقة؟","نتفق على وقت لكل واحد لنفسه في الأسبوع."]}]},
+{t:"الحاجات المهمة",c:"#37474f",ss:[
+{t:"الفلوس والمصاريف",q:["أنت مصروف ولا مدبّر؟","الفلوس كانت بتتدار إزاي في بيتكم؟","حساب مشترك ولا كل واحد ليه حسابه؟","ندّخر قد إيه من الدخل؟","حاجة بتصرف عليها ومش ندمان أبداً؟","الديون والأقساط: رأيك فيها إيه؟","إيه اللي بيحسسك بالأمان المادي؟","نتفق على أول قاعدة فلوس لبيتنا."]},
+{t:"العيلتين والحدود",q:["علاقتك بعيلتك قوية قد إيه؟","هنزورهم قد إيه؟","لو حد من العيلة اتدخل في قرار يخصنا؟","أسرار البيت: إيه اللي يتحكي وإيه لأ؟","لو حصل خلاف بيني وبين حد من عيلتك؟","مسؤولية أهالينا لما يكبروا: نشوفها إزاي؟","حاجة قلقان منها في العلاقة بين العيلتين؟","نتفق على قاعدة واحدة للعيلتين."]},
+{t:"مين بيقرر إيه",q:["القرارات الكبيرة بتتاخد إزاي عندك؟","بتحب تاخد رأيي في الحاجات الصغيرة كمان؟","لو اختلفنا على قرار مهم ومحدش اقتنع؟","قرارات تحب تبقى بتاعتك؟","قرارات لازم نتشارك فيها؟","إزاي نتأكد إن محدش حاسس إن رأيه مش مسموع؟","قرار كبير خدته لوحدك واتعلمت منه؟","نكتب طريقتنا في القرارات الكبيرة."]},
+{t:"تقسيم البيت",q:["أكتر شغل بيت بتكرهه؟","وإيه اللي مش فارق معاك؟","مين كان بيعمل إيه في بيتكم؟","لو حد فينا تعبان أو مضغوط، نقسّم إزاي؟","حد يساعد في البيت: رأيك؟","إيه اللي بيضايقك في ترتيب البيت؟","«العدل» في تقسيم البيت معناه إيه بالنسبة لك؟","نقسم أول 5 مهام بيننا."]},
+{t:"الصحة",q:["بتهتم بصحتك إزاي؟","رياضة نعملها سوا؟","أكل صحي ولا أي حاجة؟","حاجة في صحتك محتاج أعرفها؟","لما بتتعب، تحب حد يهتم بيك إزاي؟","النوم بالنسبة لك: قد إيه ومهم قد إيه؟","الصحة النفسية: نهتم بيها سوا إزاي؟","هدف صحي نبدأه سوا."]},
+{t:"السكن والمستقبل",q:["تمليك ولا إيجار؟","نسكن فين بالظبط، وليه؟","لو جت فرصة سفر برا مصر؟","خطة الـ3 سنين الجاية شكلها إيه؟","أكبر مخاطرة ممكن ناخدها سوا؟","لو حاجة مخططين لها اتأجلت أو باظت؟","إيه اللي مستحيل نتنازل عنه في المستقبل؟","نكتب 3 أولويات للمستقبل بالترتيب."]}]}
+];
+const LV=[["l1","خفيف"],["l1","خفيف"],["l2","شخصي"],["l2","شخصي"],["l2","شخصي"],["l2","شخصي"],["l3","عميق"],["l0","قفلة"]];
+
+{
+const $=i=>document.getElementById(i);
+const app=$("app");
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let state={v:"home",m:0,s:0,i:0};
+let cards={},extras=[],done={},live=null,sb=null,ch=null,online=false,peers=[];
+let ROOM=(location.hash.slice(1)||LS.get("q_room")||"").trim(),ME=LS.get("q_me")||"";
+let together=LS.get("q_together")!=="0";
+$("together").checked=together;
+
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2000)};
+const sid=(m,s)=>m+"-"+s;
+function deck(m,s){
+  const base=M[m].ss[s].q.map((q,i)=>{const id=sid(m,s)+"-"+i,c=cards[id]||{};return{id,text:c.text||q,lv:LV[i],hidden:c.hidden,edited:!!c.text}}).filter(c=>!c.hidden);
+  const ex=extras.filter(x=>x.m===m&&x.s===s).sort((a,b)=>a.at-b.at).map(x=>{const c=cards[x.id]||{};return{id:x.id,text:c.text||x.text,lv:["lx","إضافتنا"],extra:true,hidden:c.hidden}}).filter(c=>!c.hidden);
+  const last=base.length&&base[base.length-1].lv[1]==="قفلة"?base.pop():null;
+  return [...base,...ex,...(last?[last]:[])];
+}
+const moodDone=m=>M[m].ss.filter((_,s)=>done[sid(m,s)]).length;
+
+/* ---------- الحفظ والتزامن ---------- */
+function apply(key,value){
+  const p=key.indexOf(":"),k=p<0?key:key.slice(0,p),id=key.slice(p+1);
+  if(key==="live"){live=value;return}
+  if(k==="card")cards[id]=value;
+  else if(k==="extra"){extras=extras.filter(x=>x.id!==id);extras.push({id,...value})}
+  else if(k==="done")done[id]=value;
+}
+function unapply(key){
+  const p=key.indexOf(":"),k=key.slice(0,p),id=key.slice(p+1);
+  if(k==="card")delete cards[id];else if(k==="extra")extras=extras.filter(x=>x.id!==id);else if(k==="done")delete done[id];
+}
+async function put(key,value){
+  apply(key,value);
+  if(!sb)return toast("مش متصل: التغيير مش هيتحفظ");
+  const {error}=await sb.rpc("q_put",{p_room:ROOM,p_key:key,p_value:value});
+  if(error)return toast("محصلش حفظ، جربوا تاني");
+  ch&&ch.send({type:"broadcast",event:"put",payload:{key,value}});
+}
+async function del(key){
+  unapply(key);if(!sb)return;
+  const {error}=await sb.rpc("q_del",{p_room:ROOM,p_key:key});
+  if(!error&&ch)ch.send({type:"broadcast",event:"del",payload:{key}});
+}
+async function load(){
+  const {data,error}=await sb.rpc("q_get",{p_room:ROOM});
+  if(error){setSync("مش قادر يوصل للبيانات");return}
+  cards={};extras=[];done={};live=null;
+  (data||[]).forEach(r=>apply(r.key,r.value));
+  if(together&&live&&live.v)Object.assign(state,{v:live.v,m:live.m,s:live.s,i:live.i});
+  safeRender();
+}
+function go(p,remote){
+  Object.assign(state,p);render();
+  if(!remote&&together)put("live",{v:state.v,m:state.m,s:state.s,i:state.i,by:ME,at:Date.now()});
+}
+const noteFocused=()=>document.activeElement&&document.activeElement.id==="note";
+const safeRender=()=>{if(!noteFocused()&&!$("dlg").open)render()};
+
+function setSync(t,on){$("sync").textContent=t;$("pill").classList.toggle("on",!!on)}
+function showStatus(){
+  if(!online)return setSync("مش متصل");
+  const other=peers.filter(n=>n!==ME);
+  setSync((other.length?other[0]+" أونلاين":"مستني "+(ME==="يوسف"?"نسمة":"يوسف"))+(together?" · سوا":" · لوحدك"),other.length>0);
+}
+
+async function connect(){
+  if(!window.supabase||/PASTE_/.test(SUPABASE_URL)){setSync("محتاج إعداد Supabase");return}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  await load();
+  ch=sb.channel("qadetna-"+ROOM,{config:{broadcast:{self:false},presence:{key:ME+"-"+Math.random().toString(36).slice(2,6)}}});
+  ch.on("broadcast",{event:"put"},({payload})=>{
+      if(!payload||typeof payload.key!=="string")return;
+      apply(payload.key,payload.value);
+      if(payload.key==="live"){if(together&&live)go({v:live.v,m:live.m,s:live.s,i:live.i},true)}else safeRender();
+    })
+    .on("broadcast",{event:"del"},({payload})=>{if(payload&&typeof payload.key==="string"){unapply(payload.key);safeRender()}})
+    .on("presence",{event:"sync"},()=>{peers=Object.values(ch.presenceState()).flat().map(p=>String(p.name||""));showStatus()})
+    .subscribe(async st=>{
+      if(st==="SUBSCRIBED"){online=true;await ch.track({name:ME});showStatus();load()}
+      else if(st==="CLOSED"||st==="CHANNEL_ERROR"||st==="TIMED_OUT"){online=false;showStatus()}
+    });
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&sb)load()});
+}
+
+/* ---------- العرض ---------- */
+function render(){
+  const v=state.v;
+  if(v==="home"){
+    const all=Object.keys(done).length;
+    app.innerHTML=`<div class="moods">${M.map((md,m)=>`<button class="mood" data-mood="${m}" style="background:${md.c}"><h3>${md.t}</h3><div><small>${moodDone(m)} من 6 قعدات</small><div class="bar"><b style="width:${moodDone(m)/6*100}%"></b></div></div></button>`).join("")}</div>
+    <div class="quick"><button id="rand">قعدة عشوائية</button><button id="favs">الكروت المحفوظة</button></div>
+    <div class="quick"><button id="share">لينك القعدة</button><button id="whoami">أنا ${ME==="نسمة"?"نسمة":"يوسف"} · غيّر</button></div>
+    <p class="empty" style="padding:16px 0 0">خلصتوا ${all} من 36 قعدة</p>`;
+  }else if(v==="mood"){
+    const md=M[state.m];
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2 style="color:${md.c}">${md.t}</h2></div>
+    <div class="list">${md.ss.map((ss,s)=>`<button class="ses${done[sid(state.m,s)]?" done":""}" data-ses="${s}"><b>${ss.t}</b><span>${done[sid(state.m,s)]?"خلصناها ✓":deck(state.m,s).length+" كروت"}</span></button>`).join("")}</div>`;
+  }else if(v==="play"){
+    const md=M[state.m],d=deck(state.m,state.s);
+    if(state.i>=d.length)state.i=Math.max(0,d.length-1);
+    const c=d[state.i],cm=c?cards[c.id]||{}:{};
+    app.innerHTML=`<div class="top"><button class="back" data-go="mood">رجوع</button><h2>${md.ss[state.s].t}</h2></div>
+    <div class="stage" style="background:${md.c}">
+      <div class="dots">${d.map((_,i)=>`<button data-i="${i}" class="${i===state.i?"now":""}" aria-label="كارت ${i+1}"></button>`).join("")}</div>
+      ${c?`<div class="qcard"><span class="chip ${c.lv[0]}">${c.lv[1]} · ${state.i+1}/${d.length}${c.edited?" · متعدل":""}</span><div class="qtext" id="qt"></div><textarea id="note" placeholder="ملاحظة أو اتفاق نفتكره…"></textarea></div>`:`<div class="qcard"><p class="empty">مفيش كروت هنا. ضيفوا كارت جديد.</p></div>`}
+      <div class="nav"><button id="prev" ${state.i<=0?"disabled":""}>السابق</button><button class="next" id="next">${state.i>=d.length-1?"آخر كارت":"التالي"}</button></div>
+    </div>
+    <div class="tools">
+      <button class="fav${cm.fav?" on":""}" id="fav" ${c?"":"disabled"}>${cm.fav?"محفوظ":"احفظ"}</button>
+      <button id="edit" ${c?"":"disabled"}>عدّل</button>
+      <button id="hide" ${c?"":"disabled"}>شيله</button>
+      <button id="add">ضيف كارت</button>
+    </div>
+    <button class="finish" id="fin">${done[sid(state.m,state.s)]?"رجّعها مش متخلصة":"خلصنا القعدة دي"}</button>`;
+    if(c){$("qt").textContent=c.text;$("note").value=cm.note||""}
+  }else if(v==="favs"){
+    const list=Object.entries(cards).filter(([,c])=>c&&c.fav);
+    const find=id=>{const p=id.split("-");if(p.length===3&&M[+p[0]]){const m=+p[0],s=+p[1];return{m,s,text:(cards[id]&&cards[id].text)||M[m].ss[s].q[+p[2]]}}const x=extras.find(e=>e.id===id);return x&&M[x.m]?{m:x.m,s:x.s,text:(cards[id]&&cards[id].text)||x.text}:null};
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>الكروت المحفوظة</h2></div><div class="list" id="fl">${list.length?"":`<p class="empty">لسه محفظتوش كروت. دوسوا «احفظ» على أي كارت فتح كلام حلو.</p>`}</div>`;
+    list.forEach(([id,c])=>{const f=find(id);if(!f)return;const b=document.createElement("button");b.className="fitem";b.style.textAlign="start";b.dataset.open=id;
+      const sm=document.createElement("small");sm.textContent=M[f.m].t+" · "+M[f.m].ss[f.s].t;const p=document.createElement("p");p.textContent=f.text;b.append(sm,p);
+      if(c.note){const em=document.createElement("em");em.textContent=c.note;b.append(em)}$("fl").append(b)});
+  }
+}
+
+const saveCard=(id,patch)=>{put("card:"+id,{...(cards[id]||{}),...patch});render()};
+
+let dlgCb=null;
+function ask(title,val,cb){$("dlgT").textContent=title;$("dlgIn").value=val||"";dlgCb=cb;$("dlg").showModal();$("dlgIn").focus()}
+$("dlgOk").onclick=()=>{const v=$("dlgIn").value.trim();$("dlg").close();if(v&&dlgCb)dlgCb(v)};
+$("dlgNo").onclick=()=>$("dlg").close();
+
+let noteT;
+app.addEventListener("input",e=>{if(e.target.id!=="note")return;const c=deck(state.m,state.s)[state.i];if(!c)return;const id=c.id,val=e.target.value;clearTimeout(noteT);noteT=setTimeout(()=>put("card:"+id,{...(cards[id]||{}),note:val}),700)});
+app.addEventListener("focusout",e=>{if(e.target.id==="note")setTimeout(safeRender,800)});
+
+const link=()=>location.origin+location.pathname+"#"+ROOM;
+app.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  const d=state.v==="play"?deck(state.m,state.s):[],c=d[state.i];
+  if(t.dataset.mood)go({v:"mood",m:+t.dataset.mood});
+  else if(t.dataset.ses)go({v:"play",s:+t.dataset.ses,i:0});
+  else if(t.dataset.go)go({v:t.dataset.go});
+  else if(t.dataset.i)go({i:+t.dataset.i});
+  else if(t.dataset.open){const id=t.dataset.open,p=id.split("-");let m,s;if(p.length===3){m=+p[0];s=+p[1]}else{const x=extras.find(e=>e.id===id);if(!x)return;m=x.m;s=x.s}go({v:"play",m,s,i:Math.max(0,deck(m,s).findIndex(y=>y.id===id))})}
+  else if(t.id==="rand"){const open=[];M.forEach((md,m)=>md.ss.forEach((_,s)=>{if(!done[sid(m,s)])open.push([m,s])}));const pool=open.length?open:M.flatMap((md,m)=>md.ss.map((_,s)=>[m,s]));const [m,s]=pool[Math.floor(Math.random()*pool.length)];go({v:"play",m,s,i:0})}
+  else if(t.id==="favs")go({v:"favs"});
+  else if(t.id==="share"){try{await navigator.clipboard.writeText(link());toast("اتنسخ اللينك، ابعته على الواتساب")}catch(err){ask("انسخ اللينك دا وابعته",link(),()=>{})}}
+  else if(t.id==="whoami"){$("setup").hidden=false;$("roomPart").hidden=true;document.querySelectorAll("[data-me]").forEach(b=>b.classList.toggle("sel",b.dataset.me===ME))}
+  else if(t.id==="prev")go({i:Math.max(0,state.i-1)});
+  else if(t.id==="next"){if(state.i<d.length-1)go({i:state.i+1});else toast("دا آخر كارت. لو خلصتوا دوسوا «خلصنا القعدة دي»")}
+  else if(t.id==="fav"&&c)saveCard(c.id,{fav:!(cards[c.id]||{}).fav});
+  else if(t.id==="edit"&&c)ask("عدّلوا السؤال",c.text,v=>saveCard(c.id,{text:v}));
+  else if(t.id==="hide"&&c){saveCard(c.id,{hidden:true});toast("اتشال الكارت")}
+  else if(t.id==="add")ask("كارت جديد للقعدة دي","",v=>{const id="x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);put("extra:"+id,{m:state.m,s:state.s,text:v,at:Date.now(),by:ME});go({i:deck(state.m,state.s).findIndex(y=>y.id===id)})})
+  else if(t.id==="fin"){const k=sid(state.m,state.s);if(done[k]){del("done:"+k);render()}else{put("done:"+k,{at:Date.now()});toast("برافو عليكم ♥");go({v:"mood"})}}
+});
+addEventListener("keydown",e=>{if(state.v!=="play"||/TEXTAREA|INPUT/.test(document.activeElement.tagName)||$("dlg").open)return;if(e.key==="ArrowLeft")$("next")?.click();if(e.key==="ArrowRight")$("prev")?.click()});
+$("together").onchange=e=>{together=e.target.checked;LS.set("q_together",together?"1":"0");showStatus();if(together&&live)go({v:live.v,m:live.m,s:live.s,i:live.i},true);toast(together?"أي حد يقلب كارت، هيتقلب عند التاني":"دلوقتي كل واحد بيتنقل لوحده")};
+
+/* ---------- أول دخول ---------- */
+const okRoom=r=>/^[A-Za-z0-9]{12,40}$/.test(r);
+function finishSetup(){
+  LS.set("q_me",ME);LS.set("q_room",ROOM);
+  if(location.hash.slice(1)!==ROOM)history.replaceState(null,"","#"+ROOM);
+  $("setup").hidden=true;render();if(!sb)connect();else{ch&&ch.track({name:ME});showStatus()}
+}
+$("setup").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.me){ME=b.dataset.me;document.querySelectorAll("[data-me]").forEach(x=>x.classList.toggle("sel",x===b));if(okRoom(ROOM))finishSetup();else $("roomPart").hidden=false}
+  else if(b.id==="newRoom"){const a=new Uint8Array(16);crypto.getRandomValues(a);ROOM=Array.from(a,x=>"abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%56]).join("");finishSetup();toast("دوس «لينك القعدة» وابعته للتاني")}
+  else if(b.id==="useCode"){const v=$("codeIn").value.trim().replace(/^.*#/,"");if(okRoom(v)){ROOM=v;finishSetup()}else toast("الكود مش صح")}
+});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(okRoom(h)&&h!==ROOM){ROOM=h;LS.set("q_room",ROOM);location.reload()}});
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+if(ME&&okRoom(ROOM))finishSetup();else $("setup").hidden=false;
+}
+</script>
+</body>
+</html>
