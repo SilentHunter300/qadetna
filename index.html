@@ -670,7 +670,7 @@ function render(){
     }else{
       app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>بيننا</h2></div>
       ${bothAgreed()?"":`<p class="empty" style="padding:0 0 12px">معاينة لوحدك: ${other} مش ${other==="نسمة"?"شايفة":"شايف"} اللي بتعمله، والقسم هيتفتح للاتنين لما ${other==="نسمة"?"توافق":"يوافق"}.</p>`}<div class="lvl"><h3>المستوى 1 · قرب وحنية</h3><div class="list">${BS.map((b,s)=>`<button class="ses" data-bses="${s}"><b>${b.t}</b><span>${bCount(1,s)} من ${b.q.length} خلصوا</span></button>`).join("")}</div></div>
-      <div class="lvl"><h3>🔥 تلميحات</h3><div class="list">${BSH.map((b,s)=>`<button class="ses" data-blv="h" data-bs="${s}"><b>${b.t}</b><span>${bCount("h",s)} من ${b.q.length} خلصوا</span></button>`).join("")}<button class="ses" id="bown"><b>✍️ كروتنا</b><span>${ownCards().length} كارت كتبناهم</span></button></div></div>
+      <div class="lvl"><h3>🔥 🫦 🍆 🍑</h3><div class="list">${BSH.map((b,s)=>`<button class="ses" data-blv="h" data-bs="${s}"><b>${b.t}</b><span>${bCount("h",s)} من ${b.q.length} خلصوا</span></button>`).join("")}<button class="ses" id="bown"><b>✍️ كروتنا</b><span>${ownCards().length} كارت كتبناهم</span></button></div></div>
       <div class="lvl"><h3>لعبة</h3><div class="list"><button class="ses" id="bgame"><b>ده ولا ده رومانسي</b><span>${BDWL.length} سؤال</span></button></div></div>
       ${[2,3,4,5].map(n=>{const L=LVLS[n],head=`<h3>المستوى ${n} · ${L.t}</h3>`;
         if(!canSee(n-1))return `<div class="lvl off">${head}<p class="empty" style="padding:6px 0">مقفول لحد ما المستوى ${n-1} يتفتح.</p></div>`;
@@ -697,7 +697,7 @@ function render(){
     app.innerHTML=`<div class="top"><button class="back" data-go="bhome">رجوع</button><h2>${b.t}</h2></div>
     <div class="stage" style="background:${BCOL}">
       <div class="dots">${Q.map((_,i)=>{const k=own?(own[i]?"o-"+own[i][0]:""):bpre(LV)+state.s+"-"+i;return `<button data-i="${i}" class="${i===state.i?"now":""}${bDone(k)?" ok":""}" aria-label="كارت ${i+1}"></button>`}).join("")}</div>
-      <div class="qcard"><div class="chiprow"><span class="chip l3">${LV==="h"?"تلميحات":LV==="o"?"كروتنا":"المستوى "+LV} · ${state.i+1}/${Q.length}</span><button class="cdone${bDone(id)?" on":""}" id="bdone">${bDone(id)?"خلصناه ✓":"علّم إنه خلص"}</button></div><div class="qtext" id="qt"></div><textarea id="note" placeholder="ملاحظة بيننا (محفوظة بالرقم السري)…"></textarea></div>
+      <div class="qcard"><div class="chiprow"><span class="chip l3">${LV==="h"?"🔥🫦🍆🍑":LV==="o"?"كروتنا":"المستوى "+LV} · ${state.i+1}/${Q.length}</span><button class="cdone${bDone(id)?" on":""}" id="bdone">${bDone(id)?"خلصناه ✓":"علّم إنه خلص"}</button></div><div class="qtext" id="qt"></div><textarea id="note" placeholder="ملاحظة بيننا (محفوظة بالرقم السري)…"></textarea></div>
       <div class="nav"><button id="prev" ${state.i<=0?"disabled":""}>السابق</button><button class="next" id="next">${state.i>=Q.length-1?"آخر كارت":"التالي"}</button></div>
     </div>`;
     $("qt").textContent=Q[state.i];$("note").value=cm.note||"";
