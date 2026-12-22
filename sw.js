@@ -1,5 +1,5 @@
 // يخلي الصفحة تتثبت كتطبيق. بيجيب كل حاجة من النت عادي، ولو النت قاطع يفتح آخر نسخة محفوظة.
-const C="qadetna-v3";
+const C="qadetna-v4";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","./index.html"])))});
 self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",e=>{

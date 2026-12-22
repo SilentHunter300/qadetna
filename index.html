@@ -228,7 +228,7 @@ let state={v:"home",m:0,s:0,i:0};
 let cards={},extras=[],done={},live=null,sb=null,ch=null,online=false,peers=[];
 let ROOM=(location.hash.slice(1)||LS.get("q_room")||"").trim(),ME=LS.get("q_me")||"";
 let together=LS.get("q_together")!=="0";
-let BROOM="",bcards={},bagree={},binit=false,bLoaded=false,chB=null,pinPending="";
+let bprev=false,BROOM="",bcards={},bagree={},binit=false,bLoaded=false,chB=null,pinPending="";
 $("together").checked=together;
 
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2000)};
@@ -275,7 +275,7 @@ async function load(){
 }
 function go(p,remote){
   Object.assign(state,p);render();
-  if(!remote&&together)put("live",{v:state.v,m:state.m,s:state.s,i:state.i,by:ME,at:Date.now()});
+  if(!remote&&together&&!(bprev&&!bothAgreed()&&/^b/.test(state.v)))put("live",{v:state.v,m:state.m,s:state.s,i:state.i,by:ME,at:Date.now()});
 }
 const noteFocused=()=>document.activeElement&&document.activeElement.id==="note";
 const safeRender=()=>{if(!noteFocused()&&!$("dlg").open)render()};
@@ -340,7 +340,7 @@ function bconnect(){
      .subscribe(st=>{if(st==="SUBSCRIBED")bload()});
 }
 function block(){
-  BROOM="";bcards={};bagree={};binit=false;bLoaded=false;LS.set("q_broom_"+ROOM,"");
+  bprev=false;BROOM="";bcards={};bagree={};binit=false;bLoaded=false;LS.set("q_broom_"+ROOM,"");
   if(chB){sb&&sb.removeChannel(chB);chB=null}
 }
 const bothAgreed=()=>bagree["يوسف"]&&bagree["نسمة"];
@@ -393,21 +393,21 @@ function render(){
       <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••"><button id="pinGo">ادخل</button>`}</div>`;
   }else if(v==="bhome"){
     const other=ME==="يوسف"?"نسمة":"يوسف";
-    if(!bothAgreed()){
+    if(!bothAgreed()&&!bprev){
       app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>بيننا</h2></div>
       <div class="lock"><h3>قبل ما نبدأ</h3><p>القسم دا للكلام الخاص بيننا. هنبدأ خفيف، وكل مستوى مش هيتفتح غير لما الاتنين يوافقوا. وأي حد يقدر يقول «مش مرتاح» في أي وقت.</p>
       <div class="who2"><span>يوسف ${bagree["يوسف"]?"✓ موافق":"· مستني"}</span><span>نسمة ${bagree["نسمة"]?"✓ موافقة":"· مستنية"}</span></div>
-      ${bagree[ME]?`<p>مستنيين ${other} ${other==="نسمة"?"توافق":"يوافق"}.</p>`:`<button id="bagree">أنا موافق نبدأ</button>`}
+      ${bagree[ME]?`<button id="bpreview">اتفرج جوه لوحدي</button><p>مستنيين ${other} ${other==="نسمة"?"توافق":"يوافق"}.</p>`:`<button id="bagree">أنا موافق نبدأ</button>`}
       <button class="alt" id="block">اقفل القسم على الموبايل دا</button></div>`;
     }else{
       app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>بيننا</h2></div>
-      <div class="lvl"><h3>المستوى 1 · قرب وحنية</h3><div class="list">${BS.map((b,s)=>`<button class="ses" data-bses="${s}"><b>${b.t}</b><span>${b.q.length} كروت</span></button>`).join("")}</div></div>
+      ${bothAgreed()?"":`<p class="empty" style="padding:0 0 12px">معاينة لوحدك: ${other} مش ${other==="نسمة"?"شايفة":"شايف"} اللي بتعمله، والقسم هيتفتح للاتنين لما ${other==="نسمة"?"توافق":"يوافق"}.</p>`}<div class="lvl"><h3>المستوى 1 · قرب وحنية</h3><div class="list">${BS.map((b,s)=>`<button class="ses" data-bses="${s}"><b>${b.t}</b><span>${b.q.length} كروت</span></button>`).join("")}</div></div>
       <div class="lvl off"><h3>المستوى 2 · توقعات وتجهيز للجواز</h3><p class="empty" style="padding:6px 0">مقفول. هنفتحه لما نتفق إننا جاهزين.</p></div>
       <div class="lvl off"><h3>المستوى 3</h3><p class="empty" style="padding:6px 0">مقفول. هنطوره بعدين.</p></div>
       <button class="finish" id="block" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">اقفل القسم على الموبايل دا</button>`;
     }
   }else if(v==="bplay"){
-    if(!bothAgreed()){state.v="bhome";return render()}
+    if(!bothAgreed()&&!bprev){state.v="bhome";return render()}
     const b=BS[state.s]||BS[0],Q=b.q;if(state.i>=Q.length)state.i=Q.length-1;
     const id=state.s+"-"+state.i,cm=bcards[id]||{};
     app.innerHTML=`<div class="top"><button class="back" data-go="bhome">رجوع</button><h2>${b.t}</h2></div>
@@ -453,6 +453,7 @@ app.addEventListener("click",async e=>{
     return}
   if(t.id==="pinNew"){BROOM=pinPending;pinPending="";LS.set("q_broom_"+ROOM,BROOM);await bput("init",{by:ME,at:Date.now()});bconnect();render();return toast("اتعمل الرقم السري. قوله لـ"+(ME==="يوسف"?"نسمة":"يوسف"))}
   if(t.id==="pinRetry"){pinPending="";return render()}
+  if(t.id==="bpreview"){bprev=true;return render()}
   if(t.id==="bagree"){await bput("agree:"+ME,{at:Date.now()});return render()}
   if(t.id==="block"){block();toast("اتقفل على الموبايل دا");return go({v:"home"})}
   if(t.dataset.mood)go({v:"mood",m:+t.dataset.mood});
