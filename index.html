@@ -577,12 +577,17 @@ async function mKey(code,salt){const enc=new TextEncoder(),k=await crypto.subtle
   return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 async function encMsg(text,code){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await mKey(code,salt),new TextEncoder().encode(text));return{ct:b64(ct),iv:b64(iv),salt:b64(salt)}}
+let mFilling=false;async function mFill(){if(mFilling)return;mFilling=true;let ch=false;
+  for(const [k,m] of Object.entries(O)){if(!k.startsWith("msg:")||!m)continue;const id=k.slice(4),r=mRoot(id);if(r===id||mPlain[id]!=null||mPlain[r]==null||!mCode[r])continue;
+    try{mPlain[id]=await decMsg(m,mCode[r]);ch=true;if(m.to===ME&&!O["mo:"+id])put("mo:"+id,{at:Date.now()})}catch(e){mPlain[id]="(الرد ده مقفول برقم تاني)";ch=true}}
+  mFilling=false;if(ch&&state.v==="msgs")render()}
+function mRoot(id){let x=id,n=0;while(n++<50){const m=O["msg:"+x];if(!m||!m.replyTo||!O["msg:"+m.replyTo])return x;x=m.replyTo}return x}
 async function decMsg(m,code){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.iv)},await mKey(code,unb64(m.salt)),unb64(m.ct));return new TextDecoder().decode(pt)}
 const OTHER=()=>ME==="يوسف"?"نسمة":"يوسف",vb=(f,m)=>OTHER()==="نسمة"?f:m;
 function msgNews(){const seen=+(LS.get("q_mseen")||0);let n=0;
   Object.entries(O).forEach(([k,v])=>{if(!v)return;const id=k.split(":")[1],m=O["msg:"+id];
     if(k.startsWith("msg:")&&v.to===ME&&!O["mo:"+id])n++;
-    else if((k.startsWith("mo:")||k.startsWith("mr:"))&&m&&m.from===ME&&(v.at||0)>seen)n++;});return n}
+    else if((k.startsWith("mo:")||k.startsWith("mr:"))&&m&&!m.replyTo&&m.from===ME&&(v.at||0)>seen)n++;});return n}
 const dayKey=(d=new Date())=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
 const dayNum=s=>{const [y,m,d]=String(s).split("-").map(Number);return Math.round(new Date(y,(m||1)-1,d||1).getTime()/864e5)};
 const todayNum=()=>{const d=new Date();return Math.round(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)};
@@ -744,30 +749,33 @@ function render(){
     app.querySelectorAll("[data-wt]").forEach(e=>{const x=O["wl:"+e.dataset.wt];e.textContent=x?x.t:""});
   }else if(v==="msgs"){
     const other=ME==="يوسف"?"نسمة":"يوسف";LS.set("q_mseen",String(Date.now()));
-    const all=Object.entries(O).filter(([k,m])=>k.startsWith("msg:")&&m).map(([k,m])=>({id:k.slice(4),...m})).sort((a,b)=>b.at-a.at);
-    const inbox=all.filter(m=>m.to===ME),sent=all.filter(m=>m.from===ME);
-    const item=(m,mine)=>{const opened=!!O["mo:"+m.id],open=mOpen===m.id,plain=mPlain[m.id];
-      const re=(O["mr:"+m.id]||{}).e;
-      return `<div class="mi"><div class="hd" style="display:flex;justify-content:space-between;gap:8px"><b>${mine?(m.replyTo?"ردك لـ"+other:"ليك يا "+other):(m.replyTo?"رد "+m.from+" على رسالتك":"من "+m.from)}</b><small>${fmtD(m.at)}${mine?(opened?" · "+vb("فتحتها ✓","فتحها ✓"):" · لسه متفتحتش"):(opened?" · فتحتها":" · جديدة")}${mine&&re?" · "+vb("ردت","رد")+" "+re:""}</small></div>
+    const all=Object.entries(O).filter(([k,m])=>k.startsWith("msg:")&&m).map(([k,m])=>({id:k.slice(4),...m}));
+    const th={};all.forEach(m=>{const r=mRoot(m.id);(th[r]=th[r]||[]).push(m)});
+    const roots=Object.keys(th).filter(r=>O["msg:"+r]).map(r=>({...O["msg:"+r],id:r,reps:th[r].filter(x=>x.id!==r).sort((a,b)=>a.at-b.at)}));
+    roots.forEach(t=>t.last=Math.max(t.at,...t.reps.map(x=>x.at)));roots.sort((a,b)=>b.last-a.last);
+    const item=m=>{const mine=m.from===ME,opened=!!O["mo:"+m.id],open=mOpen===m.id,plain=mPlain[m.id],re=(O["mr:"+m.id]||{}).e;
+      const newReps=m.reps.filter(x=>x.to===ME&&!O["mo:"+x.id]).length;
+      return `<div class="mi"><div class="hd" style="display:flex;justify-content:space-between;gap:8px"><b>${mine?"منك لـ"+other:"من "+m.from}</b><small>${fmtD(m.at)}${mine?(opened?" · "+vb("فتحتها ✓","فتحها ✓"):" · لسه متفتحتش"):(opened?" · فتحتها":" · جديدة")}${re?" · "+re:""}</small></div>
+      ${m.reps.length?`<small style="color:var(--soft)">💬 ${m.reps.length} رد${newReps?` · <b style="color:var(--red)">${newReps} جديد</b>`:""}</small>`:""}
       ${m.hint?`<small data-mh="${m.id}"></small>`:""}
       ${plain!=null?`<div class="out" data-mo="${m.id}"></div>
-        ${!mine?`<div class="reacts">${REACTS.map(e=>`<button data-mreact="${m.id}|${e}" class="${re===e?"on":""}" aria-label="ريأكشن ${e}">${e}</button>`).join("")}</div>
-        <textarea id="mrep-${m.id}" placeholder="اكتب رد… هيتقفل بنفس الرقم"></textarea><button class="go" data-mreply="${m.id}">ابعت الرد</button>`:""}
+        ${!mine?`<div class="reacts">${REACTS.map(e=>`<button data-mreact="${m.id}|${e}" class="${re===e?"on":""}" aria-label="ريأكشن ${e}">${e}</button>`).join("")}</div>`:""}
+        ${m.reps.length?`<div class="thr" style="display:grid;gap:8px;border-inline-start:3px solid var(--line);padding-inline-start:10px">${m.reps.map(x=>`<div style="background:var(--bg);border-radius:14px;padding:8px 10px;${x.from===ME?"":"border:1px solid var(--line)"}"><small style="color:var(--soft)">${x.from===ME?"إنت":x.from} · ${fmtD(x.at)}${x.from===ME?` <button data-mdel="${x.id}" style="background:transparent;color:var(--soft);min-height:0;padding:0 6px;font-size:12px">امسح</button>`:""}</small><p data-mo="${x.id}" style="margin:4px 0 0;white-space:pre-wrap"></p></div>`).join("")}</div>`:""}
+        <textarea id="mrep-${m.id}" placeholder="اكتب رد… هيتقفل بنفس الرقم"></textarea><button class="go" data-mreply="${m.id}">ابعت الرد</button>
         <button class="alt" data-mclose="${m.id}" style="background:var(--bg)">اقفلها</button>`:
         open?`<input id="mc" type="password" inputmode="numeric" autocomplete="off" placeholder="الرقم"><button class="go" data-mtry="${m.id}">افتح</button>`:
         `<button class="go" data-mopen="${m.id}">${mine?"افتحها تشوفها":"افتح الرسالة"}</button>`}
-      ${mine?`<button data-mdel="${m.id}" style="background:transparent;color:var(--soft);min-height:36px">امسح الرسالة</button>`:""}</div>`};
+      ${mine?`<button data-mdel="${m.id}" style="background:transparent;color:var(--soft);min-height:36px">امسح الرسالة وردودها</button>`:""}</div>`};
     app.innerHTML=`<div class="top"><button class="back" data-go="ours">رجوع</button><h2>رسايل بالرقم السري</h2></div>
     <div class="box"><b>رسالة جديدة لـ${other}</b><textarea id="mtext" placeholder="اكتب رسالتك…"></textarea>
       <input id="mcode" type="password" inputmode="numeric" autocomplete="off" placeholder="رقم سري للرسالة (4 أرقام أو أكتر)">
       <input id="mhint" placeholder="تلميح للرقم (اختياري)، زي: اليوم اللي اتعرفنا فيه" autocomplete="off">
       <button class="go" id="msend">اقفلها وابعتها</button>
       <small style="color:var(--soft)">الرسالة بتتقفل على موبايلك قبل ما تتحفظ، ومحدش يقدر يقراها من غير الرقم، ولا أنا. لو الرقم اتنسى، الرسالة مش هتتفتح.</small></div>
-    <div class="subh">جايالك</div><div class="list">${inbox.length?inbox.map(m=>item(m,false)).join(""):`<p class="empty">مفيش رسايل لسه.</p>`}</div>
-    <div class="subh">بعتها</div><div class="list">${sent.length?sent.map(m=>item(m,true)).join(""):`<p class="empty">مبعتش رسايل لسه.</p>`}</div>`;
+    <div class="subh">رسايلنا</div><div class="list">${roots.length?roots.map(item).join(""):`<p class="empty">مفيش رسايل لسه.</p>`}</div>`;
     app.querySelectorAll("[data-mh]").forEach(e=>{const m=O["msg:"+e.dataset.mh];e.textContent="تلميح: "+(m&&m.hint||"")});
     app.querySelectorAll("[data-mo]").forEach(e=>e.textContent=mPlain[e.dataset.mo]||"");
-    if($("mc"))$("mc").focus();
+    if($("mc"))$("mc").focus();mFill();
   }else if(v==="today"){
     const mine=O["md:"+ME]||{},card=n=>{const x=O["md:"+n]||{};return `<div><small>${n}</small><div class="e">${x.e||"·"}</div><p data-mdt="${n}" style="margin:4px 0 0"></p><small>${x.at?fmtD(x.at):"لسه"}</small></div>`};
     app.innerHTML=`<div class="top"><button class="back" data-go="ours">رجوع</button><h2>مود النهارده</h2></div>
@@ -1122,13 +1130,13 @@ app.addEventListener("click",async e=>{
   if(t.dataset.mopen){mOpen=t.dataset.mopen;return render()}
   if(t.dataset.mtry){const id=t.dataset.mtry,m=O["msg:"+id],code=($("mc").value||"").trim();if(!m)return;
     try{mPlain[id]=await decMsg(m,code);mCode[id]=code;mOpen="";if(m.to===ME&&!O["mo:"+id]){put("mo:"+id,{at:Date.now()});notify(ME+" "+(ME==="نسمة"?"فتحت":"فتح")+" رسالتك ♥")}$("mc")&&$("mc")?.blur();render()}catch(err){toast("الرقم غلط")}return}
-  if(t.dataset.mclose){delete mPlain[t.dataset.mclose];delete mCode[t.dataset.mclose];return render()}
+  if(t.dataset.mclose){const r=t.dataset.mclose;Object.keys(mPlain).forEach(k=>{if(mRoot(k)===r)delete mPlain[k]});delete mPlain[r];delete mCode[r];return render()}
   if(t.dataset.mreact){const [id,e]=t.dataset.mreact.split("|");const cur=(O["mr:"+id]||{}).e;if(cur===e)await del("mr:"+id);else{await put("mr:"+id,{e,at:Date.now()});notify(ME+" "+(ME==="نسمة"?"ردت":"رد")+" على رسالتك "+e)}return render()}
-  if(t.dataset.mreply){const id=t.dataset.mreply,ta=$("mrep-"+id),text=(ta&&ta.value||"").trim(),code=mCode[id],m=O["msg:"+id];
+  if(t.dataset.mreply){const id=t.dataset.mreply,ta=$("mrep-"+id),text=(ta&&ta.value||"").trim(),code=mCode[id],m=O["msg:"+id],to=ME==="يوسف"?"نسمة":"يوسف";
     if(!text)return toast("اكتب الرد الأول");if(!code||!m)return toast("افتح الرسالة تاني");
     t.disabled=true;const enc=await encMsg(text.slice(0,3000),code);const rid="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    await put("msg:"+rid,{from:ME,to:m.from,...enc,hint:"نفس رقم رسالتك",replyTo:id,at:Date.now()});if(ta){ta.value="";ta.blur()}toast("اتبعت الرد");notify("جالك رد من "+ME+" 💌");return render()}
-  if(t.dataset.mdel){const id=t.dataset.mdel;await del("msg:"+id);if(O["mo:"+id])del("mo:"+id);delete mPlain[id];return render()}
+    await put("msg:"+rid,{from:ME,to,...enc,replyTo:id,at:Date.now()});mPlain[rid]=text.slice(0,3000);if(ta){ta.value="";ta.blur()}toast("اتبعت الرد");notify("جالك رد من "+ME+" 💌");return render()}
+  if(t.dataset.mdel){const id=t.dataset.mdel;const kids=Object.keys(O).filter(k=>k.startsWith("msg:")&&O[k]&&k.slice(4)!==id&&mRoot(k.slice(4))===id).map(k=>k.slice(4));for(const c of kids){await del("msg:"+c);if(O["mo:"+c])del("mo:"+c)}await del("msg:"+id);if(O["mo:"+id])del("mo:"+id);delete mPlain[id];return render()}
   if(t.dataset.game)return go({v:"game",g:t.dataset.game});
   if(t.id==="bgame")return go({v:"bgame",g:"bdwl"});
   if(t.dataset.ans!=null){const gid=state.v==="bgame"?"bdwl":state.g,st=gState(gid);gStore(gid).put("ga:"+gid+":"+st.r+":"+ME,{a:+t.dataset.ans,at:Date.now()});return render()}
