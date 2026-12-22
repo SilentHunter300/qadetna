@@ -125,6 +125,21 @@ main{padding:20px 0 60px}
 .ck .b{min-height:40px;width:40px;padding:0;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:18px}.ck.done .b{background:#2e8b57;color:#fff;border-color:#2e8b57}
 .mem{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;border-inline-start:6px solid var(--red)}
 .mem small{color:var(--soft)}.mem p{margin:4px 0 0;white-space:pre-wrap}
+.ahg{display:grid;gap:8px}.ahg label{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;font-weight:700}
+.ahg input{font:16px inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit}
+.letter{font-family:Lalezar,sans-serif;font-size:72px;line-height:1;color:#fff;text-align:center}
+.timer{color:#fff;text-align:center;font-weight:700;margin-bottom:8px}
+table.aht{width:100%;border-collapse:collapse;font-size:14px}table.aht td,table.aht th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:start}
+table.aht .ok{color:#2e8b57;font-weight:700}table.aht .no{color:var(--soft);text-decoration:line-through}
+#cv{width:100%;aspect-ratio:4/3;background:#fff;border-radius:16px;touch-action:none;display:block}
+.pal{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pal button{min-height:36px;width:36px;border-radius:50%;border:2px solid #fff;padding:0}
+.juz{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.juz button{min-height:48px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;padding:2px;line-height:1.2}
+.juz button.y{background:#f6c89f}.juz button.n{background:#e8b4c8}.juz button.d{background:#2e8b57;color:#fff;border-color:#2e8b57}
+.flash{background:var(--card);border:1px solid var(--line);border-radius:22px;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:700;padding:20px;margin-bottom:10px;cursor:pointer}
+.bars{display:grid;gap:6px}.bars div{display:grid;grid-template-columns:70px 1fr 60px;gap:8px;align-items:center;font-size:14px}
+.bars i{display:block;height:12px;border-radius:6px;background:var(--red)}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.money div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}.money b{display:block;font-size:20px}.money small{color:var(--soft)}
 .subh{font-family:Lalezar,sans-serif;font-size:22px;margin:16px 0 8px}
 </style>
 <main class="wrap" id="app"></main>
@@ -290,6 +305,11 @@ const TRUTH=["إيه أول حاجة لاحظتها فيا؟", "كدبة بيض�
 const DARE=["ابعت فويس بتغني فيه أغنية بتحبها.", "قول 3 حاجات بتحبها فيا من غير ما توقف.", "ابعت أقدم صورة ليك على موبايلك.", "اكتب لي رسالة رومانسية في 10 كلمات بالظبط.", "قلّد طريقة كلامي.", "ابعت صورة للي قدامك دلوقتي.", "غني حتة من أغنية رومانسية.", "قول لي اسم دلع جديد.", "احكي نكتة، ولو مضحكتش تحكي تانية.", "ابعت سيلفي بأوحش وش تقدر تعمله.", "احكي أول مقابلة لينا بصوت مذيع.", "اكتب اسمي بشكل حلو وابعته.", "ارقص 10 ثواني في فيديو.", "قول جملة بلغة غير العربي.", "امدحني كأني ملك أو ملكة.", "ابعت آخر 3 إيموجي استخدمتهم.", "قول حاجة كنت متكسف تقولها.", "ابعت صورة لحاجة بتفكرك بيا.", "اقرا آخر رسالة حلوة بعتهالك بصوت عالي.", "ادعيلي دعوة حلوة دلوقتي.", "سمّعني ضحكتك الحقيقية.", "اختار فيلم نتفرج عليه سوا الأسبوع دا.", "قول «بحبك» بـ 3 طرق مختلفة.", "اعمل خطة خروجة لينا في دقيقة.", "ابعت ملصق يوصف إحساسك دلوقتي."];
 const WHEELS={"eat": {"t": "ناكل إيه؟", "o": ["مشويات", "بيتزا", "كشري", "سوشي", "أكل بيتي", "برجر", "سمك", "فطار متأخر"]}, "out": {"t": "نخرج فين؟", "o": ["كافيه هادي", "تمشية على النيل", "سينما", "مول", "مطعم جديد", "مكان أول خروجة لينا", "حديقة", "نفضل في البيت بفيلم"]}, "do": {"t": "نعمل إيه سوا؟", "o": ["نلعب لعبة من الألعاب", "نتفرج على حلقة", "قعدة من القعدات", "مكالمة فيديو طويلة", "نطبخ نفس الأكلة كل واحد في بيته", "نكتب رسايل لبعض"]}};
 const MOODS=["😍", "😊", "🥰", "😴", "😤", "😔", "🤒", "🥳", "🤯", "😌"];
+const AH_LETTERS=["ا", "ب", "ت", "ج", "ح", "خ", "د", "ر", "ز", "س", "ش", "ص", "ط", "ع", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي"];
+const AH_CATS=["اسم", "حيوان", "نبات", "جماد", "بلد", "أكلة"];
+const WORDS=["شمس", "بيت", "قطة", "عربية", "شجرة", "قلب", "كوباية شاي", "موبايل", "طيارة", "وردة", "سمكة", "كورة", "ساعة", "نضارة", "مفتاح", "كيكة", "بحر", "قمر", "شمسية", "كرسي", "باب", "عين", "فيل", "أرنب", "جبل", "مركب", "نجمة", "بالونة", "تورتة", "خاتم", "كتاب", "قلم", "نخلة", "هرم", "فانوس", "بطيخة", "عصفور", "دبدوب", "سرير", "تليفزيون"];
+const DZ=["الصلوات في وقتها", "أذكار الصباح", "أذكار المسا", "ورد القرآن", "صدقة أو عمل خير", "دعاء لـ{o}"];
+const BGC=["الفرح", "الشقة", "الشبكة والجهاز", "شهر العسل", "تاني"];
 const WT={film:"فيلم",series:"مسلسل",anime:"أنمي"},WS=["عايزين نشوفه","بنتفرج عليه","شفناه"];
 const GAMES={
   dwl:{t:"ده ولا ده لايف",d:"كل واحد يختار في السر، وبعدين تشوفوا اتفقتوا ولا لأ",c:"#e8664f",n:()=>DWL.length,q:i=>{const s=DWL[i].replace(/؟$/,"").split(" ولا ");return{t:"ده ولا ده؟",o:[s[0],s.slice(1).join(" ولا ")]}}},
@@ -308,7 +328,7 @@ let cards={},extras=[],done={},live=null,sb=null,ch=null,online=false,peers=[];
 let ROOM=(location.hash.slice(1)||LS.get("q_room")||"").trim(),ME=LS.get("q_me")||"";
 let together=LS.get("q_together")!=="0";
 const REACTS=["♥","😍","🥹","😂","🔥"];
-let whl="eat",clf="الفرح",spinning=false,mCode={},O={},wf="all",mOpen="",mPlain={},G={},BG={},bagN={2:{},3:{},4:{},5:{}},bprevN={},bprev=false,BROOM="",bcards={},bagree={},binit=false,bLoaded=false,chB=null,pinPending="";
+let ahDraft={},drawStrokes=[],drawCur=null,drawR=0,lrFlip={},lrIdx=0,bgf="الكل",whl="eat",clf="الفرح",spinning=false,mCode={},O={},wf="all",mOpen="",mPlain={},G={},BG={},bagN={2:{},3:{},4:{},5:{}},bprevN={},bprev=false,BROOM="",bcards={},bagree={},binit=false,bLoaded=false,chB=null,pinPending="";
 $("together").checked=together;
 
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2000)};
@@ -329,15 +349,15 @@ const allDone=()=>M.reduce((n,md,m)=>n+md.ss.filter((_,s)=>sesDone(m,s)).length,
 function apply(key,value){
   const p=key.indexOf(":"),k=p<0?key:key.slice(0,p),id=key.slice(p+1);
   if(key==="live"){live=value;return}
-  if(/^(g|ga|gs|xo)(:|$)/.test(key)){G[key]=value;return}
-  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd):/.test(key)){O[key]=value;return}
+  if(/^(g|ga|gs|xo|ah|dg)(:|$)/.test(key)){G[key]=value;return}
+  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd|kh|khn|du|dz|hl|hg|lr|lk|bg|bgt):/.test(key)){O[key]=value;return}
   if(k==="card")cards[id]=value;
   else if(k==="extra"){extras=extras.filter(x=>x.id!==id);extras.push({id,...value})}
   else if(k==="done")done[id]=value;
 }
 function unapply(key){
-  if(/^(g|ga|gs|xo)(:|$)/.test(key)){delete G[key];return}
-  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd):/.test(key)){delete O[key];return}
+  if(/^(g|ga|gs|xo|ah|dg)(:|$)/.test(key)){delete G[key];return}
+  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd|kh|khn|du|dz|hl|hg|lr|lk|bg|bgt):/.test(key)){delete O[key];return}
   const p=key.indexOf(":"),k=key.slice(0,p),id=key.slice(p+1);
   if(k==="card")delete cards[id];else if(k==="extra")extras=extras.filter(x=>x.id!==id);else if(k==="done")delete done[id];
 }
@@ -393,6 +413,7 @@ async function connect(){
       if(payload.key==="live"){if(together&&live)go({v:live.v,m:live.m,s:live.s,i:live.i,g:live.g,l:live.l},true)}else safeRender();
     })
     .on("broadcast",{event:"del"},({payload})=>{if(payload&&typeof payload.key==="string"){unapply(payload.key);safeRender()}})
+    .on("broadcast",{event:"dr"},({payload})=>onDraw(payload))
     .on("presence",{event:"sync"},()=>{peers=Object.values(ch.presenceState()).flat().map(p=>String(p.name||""));showStatus()})
     .subscribe(async st=>{
       if(st==="SUBSCRIBED"){online=true;await ch.track({name:ME});showStatus();load()}
@@ -478,6 +499,33 @@ function renderGame(gid,back){
   app.querySelectorAll("[data-ans]").forEach(b=>b.textContent=q.o[+b.dataset.ans]);
   if($("ra")){const a={"يوسف":(S.m["ga:"+gid+":"+st.r+":يوسف"]||{}).a,"نسمة":(S.m["ga:"+gid+":"+st.r+":نسمة"]||{}).a};$("ra").textContent=g.free?(a["يوسف"]||""):(q.o[a["يوسف"]]??"");$("rb").textContent=g.free?(a["نسمة"]||""):(q.o[a["نسمة"]]??"")}
 }
+function ahScore(r){const a={},sc={"يوسف":0,"نسمة":0},ok={};const st=G["g:ahj"]||{};if(!st.letter)return{sc,ok};
+  NAMES.forEach(n=>a[n]=(G["ah:"+r+":"+n]||{}).a||{});
+  const L=norm((G["ah:"+r+":يوسف"]||G["ah:"+r+":نسمة"]||{}).l||st.letter);
+  AH_CATS.forEach(c=>{const v={};NAMES.forEach(n=>{const s=stripAl(a[n][c]);v[n]=s&&s[0]===L?s:"";ok[n+c]=!!v[n]});
+    NAMES.forEach(n=>{if(v[n])sc[n]+=(v["يوسف"]&&v["يوسف"]===v["نسمة"])?5:10})});return{sc,ok}}
+function ahTotal(){const since=(G["gs:ahj"]||{}).since||0,st=G["g:ahj"]||{},t={"يوسف":0,"نسمة":0};
+  for(let r=since+1;r<=(st.r||0);r++){if(G["ah:"+r+":يوسف"]&&G["ah:"+r+":نسمة"]){const s=ahScore(r).sc;t["يوسف"]+=s["يوسف"];t["نسمة"]+=s["نسمة"]}}return t}
+async function ahSubmit(){const st=G["g:ahj"];if(!st||G["ah:"+st.r+":"+ME])return;const a={};AH_CATS.forEach(c=>a[c]=(ahDraft[c]||"").slice(0,40));
+  await put("ah:"+st.r+":"+ME,{a,l:st.letter,at:Date.now()});ahDraft={};render()}
+setInterval(()=>{if(state.v!=="ahj")return;const st=G["g:ahj"];if(!st||!st.end)return;const left=Math.max(0,Math.ceil((st.end-Date.now())/1000)),e=$("ahtime");
+  if(e)e.textContent=left?"فاضل "+left+" ثانية":"الوقت خلص";if(!left&&!G["ah:"+st.r+":"+ME])ahSubmit()},1000);
+
+/* ---------- ارسم وخمّن: الرسم بيتبعت لحظة بلحظة ---------- */
+function drawSeg(pts,c){const cv=$("cv");if(!cv||pts.length<1)return;const x=cv.getContext&&cv.getContext("2d"),W=cv.width,H=cv.height;if(!x)return;x.strokeStyle=c||"#4a2c2a";x.lineWidth=Math.max(3,W/120);x.lineCap="round";x.lineJoin="round";
+  x.beginPath();x.moveTo(pts[0][0]*W,pts[0][1]*H);pts.forEach(p=>x.lineTo(p[0]*W,p[1]*H));if(pts.length===1)x.lineTo(pts[0][0]*W+.5,pts[0][1]*H);x.stroke()}
+function drawAll(){const cv=$("cv");if(!cv)return;const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=Math.max(300,(r.width||320)*dpr);cv.height=cv.width*.75;
+  const x=cv.getContext&&cv.getContext("2d");if(!x)return;x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);drawStrokes.forEach(s=>drawSeg(s.p,s.c))}
+function onDraw(d){const st=G["g:draw"]||{};if(!d||d.r!==st.r)return;if(d.clear){drawStrokes=[];drawAll();return}
+  let s=drawStrokes.find(x=>x.id===d.id);if(!s){s={id:d.id,c:d.c,p:[]};drawStrokes.push(s)}const last=s.p[s.p.length-1];s.p.push(...d.p);drawSeg(last?[last,...d.p]:d.p,d.c)}
+function bindCanvas(){const cv=$("cv");if(!cv||cv.dataset.b)return;cv.dataset.b=1;let buf=[],tm=null,col="#4a2c2a";
+  app.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{col=b.dataset.col});
+  const pos=e=>{const r=cv.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+  const flush=()=>{if(!drawCur||!buf.length)return;const st=G["g:draw"]||{};ch&&ch.send({type:"broadcast",event:"dr",payload:{r:st.r,id:drawCur.id,c:drawCur.c,p:buf}});buf=[]};
+  cv.onpointerdown=e=>{cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);drawCur={id:Math.random().toString(36).slice(2,8),c:col,p:[]};drawStrokes.push(drawCur);const p=pos(e);drawCur.p.push(p);buf.push(p);drawSeg([p],col);tm=setInterval(flush,90)};
+  cv.onpointermove=e=>{if(!drawCur)return;const p=pos(e),last=drawCur.p[drawCur.p.length-1];drawCur.p.push(p);buf.push(p);drawSeg([last,p],drawCur.c)};
+  const up=()=>{if(!drawCur)return;flush();clearInterval(tm);drawCur=null};cv.onpointerup=up;cv.onpointercancel=up;cv.onpointerleave=up}
+
 const XW=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function xoState(){return G["xo"]||{b:"---------",t:"يوسف",w:null,s:{"يوسف":0,"نسمة":0}}}
 function renderXO(){
@@ -508,6 +556,9 @@ const dayKey=(d=new Date())=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"
 const dayNum=s=>{const [y,m,d]=String(s).split("-").map(Number);return Math.round(new Date(y,(m||1)-1,d||1).getTime()/864e5)};
 const todayNum=()=>{const d=new Date();return Math.round(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)};
 const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const norm=s=>String(s||"").trim().replace(/[\u064B-\u0652]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ");
+const stripAl=s=>{s=norm(s);return s.startsWith("ال")&&s.length>3?s.slice(2):s};
+const egp=n=>(Math.round(+n||0)).toLocaleString("ar-EG")+" ج";
 const fmtD=t=>{try{return new Date(t).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}catch(e){return""}};
 
 /* ---------- العرض ---------- */
@@ -520,7 +571,10 @@ function render(){
       {k:"games",t:"ألعاب سوا",d:"سؤال اليوم، ده ولا ده، مين فينا، وأكتر",c:"#e8664f"},
       {k:"ours",t:"حاجاتنا",d:msgNews()?`في جديد في الرسايل (${msgNews()})`:"قايمة المشاهدة، رسايل بالرقم السري، وأكتر",c:"#b9763a"},
       {k:"bhome",t:"بيننا",d:"الكلام الخاص · بالرقم السري",c:"#4a2c2a"},
-      {k:"mem",t:"ذكرياتنا",d:"تايملاين تواريخنا المهمة",c:"#a05a7a"}];
+      {k:"mem",t:"ذكرياتنا",d:"تايملاين تواريخنا المهمة",c:"#a05a7a"},
+      {k:"din",t:"ديننا سوا",d:"ختمة مشتركة، أدعية، وورد يومي",c:"#2f6b5a"},
+      {k:"health",t:"صحتنا",d:"خطوات، مياه، ورياضة سوا",c:"#d35400"},
+      {k:"learn",t:"اتعلّم معايا",d:"كل واحد يعلّم التاني حاجة",c:"#3949ab"}];
     app.innerHTML=`<div class="cats">${CATS.map(x=>`<button class="cat${x.big?" big":""}" data-cat="${x.k}"${x.soon?' data-soon="1"':""} style="background:${x.c}"><div><h3>${x.t}</h3><small>${x.d}</small></div>${x.soon?'<span class="soon">قريب</span>':""}</button>`).join("")}</div>
     <div class="quick"><button id="share">لينك القعدة</button><button id="whoami">أنا ${ME==="نسمة"?"نسمة":"يوسف"} · غيّر</button></div>`;
   }else if(v==="qhome"){
@@ -596,6 +650,7 @@ function render(){
       {k:"jar",t:"برطمان الرسايل",d:(()=>{const n=Object.entries(O).filter(([k,x])=>k.startsWith("jar:")&&x&&x.to===ME&&!O["jo:"+k.slice(4)]).length;return n?`فيه ${n} مستنية`:"رسالة واحدة تتفتح كل يوم"})(),c:"#d9577f"},
       {k:"clist",t:"لستة الفرح والشقة",d:(()=>{const a=Object.entries(O).filter(([k])=>k.startsWith("cl:"));return a.length?`${a.filter(([,x])=>x&&x.done).length} من ${a.length} خلصوا`:"مهام نعلّم عليها سوا"})(),c:"#6f4e37"},
       {k:"wheel",t:"عجلة القرار",d:"ناكل إيه؟ نخرج فين؟",c:"#a05a7a"},
+      {k:"budget",t:"الميزانية",d:(()=>{const b=(O["bgt:"]||{}).total;const sp=Object.entries(O).filter(([k])=>k.startsWith("bg:")).reduce((n,[,x])=>n+(+(x&&x.paid)||0),0);return b?`دفعنا ${egp(sp)} من ${egp(b)}`:"مصاريف الفرح والشقة"})(),c:"#2f6b5a"},
       {k:"count",t:"العداد",d:(()=>{const c=O["cd:"]||{};return c.w?`فاضل ${dayNum(c.w)-todayNum()} يوم على الفرح`:"فاضل كام يوم على الفرح"})(),c:"#e8664f"}];
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>حاجاتنا</h2></div>
     <div class="cats">${T.map(x=>`<button class="cat" ${x.soon?'data-cat="x" data-soon="1"':`data-cat="${x.k}"`} style="background:${x.c}"><div><h3>${x.t}</h3><small>${x.d}</small></div>${x.soon?'<span class="soon">قريب</span>':""}</button>`).join("")}</div>`;
@@ -703,9 +758,86 @@ function render(){
       ${card?`<span class="chip l0">${st.kind==="t"?"حقيقة":"تحدي"}</span><div class="qtext" id="qt"></div><button class="finish" id="todnext">الدور على ${st.who==="يوسف"?"نسمة":"يوسف"}</button>`:
         myTurn?`<p>دورك. تختار إيه؟</p><div class="opts"><button data-tod="t">حقيقة</button><button data-tod="d">تحدي</button></div>`:`<p class="empty">مستني ${st.who} ${st.who==="نسمة"?"تختار":"يختار"}…</p>`}</div></div>`;
     if(card)$("qt").textContent=card;
+  }else if(v==="ahj"){
+    const st=G["g:ahj"]||{r:0},other=OTHER(),tot=ahTotal();
+    const head=`<div class="top"><button class="back" data-go="games">رجوع</button><h2>اسم حيوان جماد</h2></div>`;
+    if(!st.r){app.innerHTML=head+`<div class="stage" style="background:#b9763a"><div class="qcard"><p>حرف عشوائي بيظهر للاتنين، وكل واحد يكتب اسم، وحيوان، ونبات، وجماد، وبلد، وأكلة بالحرف دا في دقيقتين. الإجابة الصح بـ10، ولو الاتنين كتبوا نفس الكلمة كل واحد ياخد 5.</p><button class="finish" id="ahnew">ابدأ</button></div></div>`;return}
+    const mine=G["ah:"+st.r+":"+ME],theirs=G["ah:"+st.r+":"+other];
+    let body;
+    if(mine&&theirs){const {sc,ok}=ahScore(st.r);
+      body=`<table class="aht"><tr><th></th><th>يوسف</th><th>نسمة</th></tr>${AH_CATS.map(c=>`<tr><th>${c}</th>${NAMES.map(n=>`<td class="${ok[n+c]?"ok":"no"}" data-ahv="${n}|${c}"></td>`).join("")}</tr>`).join("")}<tr><th>الجولة</th><td>${sc["يوسف"]}</td><td>${sc["نسمة"]}</td></tr></table><button class="finish" id="ahnew">جولة جديدة</button>`}
+    else if(mine)body=`<p class="empty">بعتّ إجاباتك. مستني ${other}…</p>`;
+    else body=`<div class="ahg">${AH_CATS.map(c=>`<label>${c}<input data-ahc="${c}" autocomplete="off"></label>`).join("")}</div><button class="finish" id="ahsend">خلصت</button>`;
+    app.innerHTML=head+`<div class="stage" style="background:#b9763a"><div class="score"><span>يوسف ${tot["يوسف"]}</span><span>نسمة ${tot["نسمة"]}</span></div><div class="letter">${st.letter}</div><div class="timer" id="ahtime"></div><div class="qcard">${body}</div></div>
+    <button class="finish" id="ahreset" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">صفّر النتيجة</button>`;
+    app.querySelectorAll("[data-ahc]").forEach(i=>{i.value=ahDraft[i.dataset.ahc]||"";i.oninput=()=>{ahDraft[i.dataset.ahc]=i.value}});
+    app.querySelectorAll("[data-ahv]").forEach(td=>{const [n,c]=td.dataset.ahv.split("|");td.textContent=((G["ah:"+st.r+":"+n]||{}).a||{})[c]||"—"});
+  }else if(v==="draw"){
+    const st=G["g:draw"]||{r:0},other=OTHER(),drawer=st.drawer,iDraw=drawer===ME,gs=G["dg:"+st.r]||{};
+    if(st.r!==drawR){drawR=st.r;drawStrokes=[]}
+    const since=(G["gs:draw"]||{}).since||0;let pts=0;for(let r=since+1;r<=(st.r||0);r++)if((G["dg:"+r]||{}).ok)pts++;
+    const head=`<div class="top"><button class="back" data-go="games">رجوع</button><h2>ارسم وخمّن</h2></div>`;
+    if(!st.r){app.innerHTML=head+`<div class="stage" style="background:#3949ab"><div class="qcard"><p>واحد بتظهرله كلمة يرسمها، والتاني يشوف الرسم لايف ويخمن. الدور بيتبدل كل جولة.</p><button class="finish" id="drnew">ابدأ</button></div></div>`;return}
+    app.innerHTML=head+`<div class="stage" style="background:#3949ab"><div class="score"><span>خمّنتوا ${pts} صح</span><span>${iDraw?"إنت اللي بترسم":drawer+" "+(drawer==="نسمة"?"بترسم":"بيرسم")}</span></div>
+      <div class="qcard">${iDraw?`<span class="chip l0">ارسم: <b id="dw"></b></span>`:""}<canvas id="cv"></canvas>
+      ${iDraw?`<div class="pal">${["#4a2c2a","#e0217a","#2f6b5a","#3949ab","#e8664f","#f2b705"].map(c=>`<button data-col="${c}" style="background:${c}" aria-label="لون"></button>`).join("")}<button id="drclear" style="width:auto;border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);border-color:var(--line)">امسح</button></div>`:""}
+      ${gs.ok?`<div class="verdict">صح! الكلمة: <span id="dwr"></span> 🎉</div><button class="finish" id="drnew">جولة جديدة</button>`:
+        iDraw?`<p class="empty" id="dlast"></p><button class="finish" id="drnew" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">كلمة تانية</button>`:`<input id="dgt" placeholder="تخمينك…" autocomplete="off" style="width:100%;font:17px inherit;font-family:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit"><button class="finish" id="dgsend">خمّن</button><p class="empty" id="dlast"></p>`}</div></div>`;
+    if($("dw"))$("dw").textContent=WORDS[st.wi];if($("dwr"))$("dwr").textContent=WORDS[st.wi];if($("dlast")&&gs.g)$("dlast").textContent="آخر تخمين: "+gs.g;
+    drawAll();if(iDraw&&!gs.ok)bindCanvas();
+  }else if(v==="din"){
+    const dk=dayKey(),other=OTHER(),kn=(O["khn:"]||{}).n||0,J30=[...Array(30)].map((_,i)=>O["kh:"+(i+1)]||{});
+    const doneN=J30.filter(x=>x.done).length,dz=n=>(O["dz:"+dk+":"+n]||{}).v||[];
+    const duas=Object.entries(O).filter(([k,x])=>k.startsWith("du:")&&x).map(([k,x])=>({id:k.slice(3),...x})).sort((a,b)=>b.at-a.at);
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>ديننا سوا</h2></div>
+    <div class="cdc"><div class="big" style="color:#2f6b5a">${doneN}/30</div><p>جزء خلصناهم في الختمة${kn?` · ختمنا قبل كده ${kn} مرة`:""}</p></div>
+    <div class="box"><b>الختمة المشتركة</b><small style="color:var(--soft)">دوسة: تاخد الجزء. دوسة تانية: خلصته. دوسة تالتة: تسيبه.</small>
+      <div class="juz">${J30.map((x,i)=>`<button data-juz="${i+1}" class="${x.done?"d":x.by==="يوسف"?"y":x.by==="نسمة"?"n":""}">${i+1}<br><small>${x.done?"✓ "+(x.by||""):x.by||""}</small></button>`).join("")}</div>
+      ${doneN===30?`<button class="go" id="khnew">ختمنا! نبدأ ختمة جديدة</button>`:""}</div>
+    <div class="box"><b>وردنا النهارده</b>${NAMES.map(n=>`<div><small>${n} · ${dz(n).filter(Boolean).length}/${DZ.length}</small><div class="chips" style="margin:4px 0">${DZ.map((d,i)=>`<button ${n===ME?`data-dz="${i}"`:"disabled"} class="${dz(n)[i]?"on":""}">${d.replace("{o}",n==="يوسف"?"نسمة":"يوسف")}</button>`).join("")}</div></div>`).join("")}</div>
+    <div class="box"><b>دعوة لـ${other}</b><textarea id="dut" placeholder="ادعيله/ادعيلها بدعوة…" style="min-height:70px"></textarea><button class="go" id="dusend">ابعت الدعوة</button></div>
+    <div class="list">${duas.map(d=>`<div class="mem"><small>${d.from} لـ${d.to} · ${fmtD(d.at)}</small><p data-dut="${d.id}"></p></div>`).join("")}</div>`;
+    app.querySelectorAll("[data-dut]").forEach(e=>{e.textContent=(O["du:"+e.dataset.dut]||{}).t||""});
+  }else if(v==="health"){
+    const dk=dayKey(),hv=(k,n)=>O["hl:"+k+":"+n]||{},me=hv(dk,ME),goal=(O["hg:"]||{}).steps||70000;
+    const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return dayKey(d)});
+    const wk=n=>days.reduce((s,k)=>s+(+hv(k,n).steps||0),0),both=wk("يوسف")+wk("نسمة"),mx=Math.max(1,...days.flatMap(k=>NAMES.map(n=>+hv(k,n).steps||0)));
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>صحتنا</h2></div>
+    <div class="cdc"><div class="big" style="color:#d35400">${Math.round(both/goal*100)}%</div><p>تحدي الأسبوع: ${both.toLocaleString("ar-EG")} من ${goal.toLocaleString("ar-EG")} خطوة سوا</p></div>
+    <div class="duo">${NAMES.map(n=>{const x=hv(dk,n);return `<div><small>${n} النهارده</small><b style="font-size:24px">${(+x.steps||0).toLocaleString("ar-EG")}</b><small>خطوة · ${+x.water||0} كوباية مياه${x.sport?" · رياضة ✓":""}</small></div>`}).join("")}</div>
+    <div class="box"><b>سجّل النهارده</b><input id="hls" type="number" inputmode="numeric" placeholder="عدد الخطوات" value="${me.steps||""}">
+      <div class="chips" style="margin:0"><button id="hlw-">− مياه</button><button disabled>${+me.water||0} كوباية</button><button id="hlw+">+ مياه</button><button id="hlsp" class="${me.sport?"on":""}">عملت رياضة</button></div>
+      <button class="go" id="hlsave">احفظ الخطوات</button></div>
+    <div class="box"><b>آخر 7 أيام</b><div class="bars">${days.slice().reverse().map(k=>NAMES.map(n=>`<div><span>${n==="يوسف"?"يوسف":"نسمة"} ${k.slice(6)}/${k.slice(4,6)}</span><i style="width:${(+hv(k,n).steps||0)/mx*100}%;background:${n==="يوسف"?"var(--red)":"#d35400"}"></i><span>${(+hv(k,n).steps||0).toLocaleString("ar-EG")}</span></div>`).join("")).join("")}</div></div>
+    <div class="box"><b>هدف الأسبوع (خطوات للاتنين)</b><input id="hlg" type="number" inputmode="numeric" value="${goal}"><button class="go" id="hlgsave">غيّر الهدف</button></div>`;
+  }else if(v==="learn"){
+    const cards=Object.entries(O).filter(([k,x])=>k.startsWith("lr:")&&x&&x.by!==ME).map(([k,x])=>({id:k.slice(3),...x})).sort((a,b)=>a.at-b.at);
+    const mine=Object.entries(O).filter(([k,x])=>k.startsWith("lr:")&&x&&x.by===ME).map(([k,x])=>({id:k.slice(3),...x})).sort((a,b)=>b.at-a.at);
+    const todo=cards.filter(c=>!O["lk:"+c.id+":"+ME]);if(lrIdx>=todo.length)lrIdx=0;const cur=todo[lrIdx],other=OTHER();
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>اتعلّم معايا</h2></div>
+    <div class="subh">اللي ${other} ${vb("بتعلّمهولك","بيعلّمهولك")}</div>
+    ${cur?`<button class="flash" id="lrflip" style="width:100%"></button><div class="row3"><button id="lrprev">السابق</button><button id="lrknow" style="background:#2e8b57">اتعلمتها ✓</button><button id="lrnext">اللي بعده</button></div><p class="empty">${todo.length} كارت لسه · ${cards.length-todo.length} اتعلمتهم · دوس على الكارت يقلب</p>`:
+      `<p class="empty">${cards.length?"اتعلمت كل اللي "+other+" "+vb("حطته","حطه")+" 🎉":"لسه "+other+" مش "+vb("حاطة","حاطط")+" حاجة."}</p>`}
+    <div class="box"><b>علّم ${other} حاجة</b><input id="lrf" placeholder="الوش: كلمة أو سؤال (زي: Guten Morgen)" autocomplete="off"><input id="lrb" placeholder="الضهر: المعنى أو الإجابة (زي: صباح الخير)" autocomplete="off"><button class="go" id="lradd">ضيف الكارت</button></div>
+    <div class="subh">اللي حطيته (${mine.length})</div><div class="list">${mine.map(c=>`<div class="ck"><span class="t" data-lrm="${c.id}"></span><small style="color:var(--soft)">${O["lk:"+c.id+":"+other]?vb("اتعلمتها ✓","اتعلمها ✓"):""}</small><button data-lrdel="${c.id}" style="background:transparent;color:var(--soft);min-height:36px;width:36px;padding:0" aria-label="امسح">✕</button></div>`).join("")}</div>`;
+    if(cur)$("lrflip").textContent=lrFlip[cur.id]?cur.b:cur.f;
+    app.querySelectorAll("[data-lrm]").forEach(e=>{const x=O["lr:"+e.dataset.lrm];e.textContent=x?x.f+" ← "+x.b:""});
+  }else if(v==="budget"){
+    const items=Object.entries(O).filter(([k,x])=>k.startsWith("bg:")&&x).map(([k,x])=>({id:k.slice(3),...x}));
+    const sh=items.filter(x=>bgf==="الكل"||x.cat===bgf).sort((a,b)=>b.at-a.at),total=+(O["bgt:"]||{}).total||0;
+    const est=items.reduce((n,x)=>n+(+x.est||0),0),paid=items.reduce((n,x)=>n+(+x.paid||0),0);
+    app.innerHTML=`<div class="top"><button class="back" data-go="ours">رجوع</button><h2>الميزانية</h2></div>
+    <div class="money"><div><small>الميزانية</small><b>${total?egp(total):"—"}</b></div><div><small>متوقع</small><b>${egp(est)}</b></div><div><small>اتدفع</small><b>${egp(paid)}</b></div></div>
+    ${total?`<div class="cdc" style="padding:12px"><div class="bars"><div><span>اتدفع</span><i style="width:${Math.min(100,paid/total*100)}%"></i><span>${Math.round(paid/total*100)}%</span></div><div><span>متوقع</span><i style="width:${Math.min(100,est/total*100)}%;background:#b9763a"></i><span>${Math.round(est/total*100)}%</span></div></div>${est>total?`<p style="color:var(--red);margin:8px 0 0">المتوقع أكتر من الميزانية بـ${egp(est-total)}</p>`:`<p class="empty" style="padding:8px 0 0">فاضل ${egp(total-est)} من الميزانية</p>`}</div>`:""}
+    <div class="chips">${["الكل",...BGC].map(c=>`<button data-bgf="${c}" class="${bgf===c?"on":""}">${c}</button>`).join("")}</div>
+    <div class="box"><input id="bgn" placeholder="البند، زي: القاعة" autocomplete="off"><div class="row3" style="grid-template-columns:1fr 1fr"><input id="bge" type="number" inputmode="numeric" placeholder="متوقع (جنيه)"><input id="bgp" type="number" inputmode="numeric" placeholder="اتدفع (جنيه)"></div>
+      <div class="chips" style="margin:0">${BGC.map(c=>`<button data-bgc="${c}" class="${(bgf==="الكل"?"الفرح":bgf)===c?"on":""}">${c}</button>`).join("")}</div><button class="go" id="bgadd">ضيف البند</button></div>
+    <div class="list">${sh.map(x=>`<div class="wi"><div class="hd"><div><b data-bgt="${x.id}"></b><br><small>${x.cat} · متوقع ${egp(x.est)} · اتدفع ${egp(x.paid)}</small></div><button class="x" data-bgdel="${x.id}" aria-label="امسح">✕</button></div><div class="chips" style="margin:0"><button data-bgpay="${x.id}">${(+x.paid||0)>=(+x.est||0)&&x.est?"اتدفع كله ✓":"سجّل دفع"}</button></div></div>`).join("")||`<p class="empty">مفيش بنود هنا لسه.</p>`}</div>
+    <div class="box"><b>الميزانية الكلية</b><input id="bgtot" type="number" inputmode="numeric" value="${total||""}" placeholder="جنيه"><button class="go" id="bgtsave">احفظ</button></div>`;
+    app.querySelectorAll("[data-bgt]").forEach(e=>{e.textContent=(O["bg:"+e.dataset.bgt]||{}).t||""});
   }else if(v==="games"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>ألعاب سوا</h2></div>
-    <div class="cats"><button class="cat big" data-cat="qday" style="background:#9c4f6b"><div><h3>سؤال اليوم</h3><small>سؤال جديد كل يوم، والإجابات تظهر لما الاتنين يجاوبوا</small></div></button>${["dwl","who","quiz","cj","xo"].map(k=>`<button class="cat" data-game="${k}" style="background:${GAMES[k].c}"><div><h3>${GAMES[k].t}</h3><small>${GAMES[k].d}</small></div></button>`).join("")}<button class="cat" data-cat="tod" style="background:#e8664f"><div><h3>حقيقة ولا تحدي</h3><small>نسخة للمكالمات، دور بدور</small></div></button></div>
+    <div class="cats"><button class="cat big" data-cat="qday" style="background:#9c4f6b"><div><h3>سؤال اليوم</h3><small>سؤال جديد كل يوم، والإجابات تظهر لما الاتنين يجاوبوا</small></div></button>${["dwl","who","quiz","cj","xo"].map(k=>`<button class="cat" data-game="${k}" style="background:${GAMES[k].c}"><div><h3>${GAMES[k].t}</h3><small>${GAMES[k].d}</small></div></button>`).join("")}<button class="cat" data-cat="ahj" style="background:#b9763a"><div><h3>اسم حيوان جماد</h3><small>حرف واحد، 6 حاجات، ودقيقتين</small></div></button><button class="cat" data-cat="draw" style="background:#3949ab"><div><h3>ارسم وخمّن</h3><small>واحد يرسم والتاني يخمن لايف</small></div></button><button class="cat" data-cat="tod" style="background:#e8664f"><div><h3>حقيقة ولا تحدي</h3><small>نسخة للمكالمات، دور بدور</small></div></button></div>
     `;
   }else if(v==="game"){
     if(!GAMES[state.g]||GAMES[state.g].bayn){state.v="games";return render()}
@@ -743,6 +875,36 @@ app.addEventListener("click",async e=>{
   if(t.dataset.cat){if(t.dataset.soon)return toast("قريب، هنبنيه في المرحلة الجاية");return go({v:t.dataset.cat})}
   if(t.dataset.bses)return go({v:"bplay",l:1,s:+t.dataset.bses,i:0});
   if(t.dataset.blv)return go({v:"bplay",l:+t.dataset.blv,s:+t.dataset.bs,i:0});
+  if(t.id==="ahnew"){const st=G["g:ahj"]||{r:0};const letter=AH_LETTERS[Math.floor(Math.random()*AH_LETTERS.length)];ahDraft={};await put("g:ahj",{r:(st.r||0)+1,letter,end:Date.now()+120000,at:Date.now()});return render()}
+  if(t.id==="ahsend")return ahSubmit();
+  if(t.id==="ahreset"){await put("gs:ahj",{since:(G["g:ahj"]||{}).r||0,at:Date.now()});return render()}
+  if(t.id==="drnew"){const st=G["g:draw"]||{r:0};const drawer=st.drawer?(st.drawer==="يوسف"?"نسمة":"يوسف"):ME;
+    const nextDrawer=(G["dg:"+st.r]||{}).ok||!st.r?drawer:st.drawer;drawStrokes=[];
+    await put("g:draw",{r:(st.r||0)+1,drawer:nextDrawer,wi:Math.floor(Math.random()*WORDS.length),at:Date.now()});return render()}
+  if(t.id==="drclear"){const st=G["g:draw"]||{};drawStrokes=[];drawAll();ch&&ch.send({type:"broadcast",event:"dr",payload:{r:st.r,clear:1}});return}
+  if(t.id==="dgsend"){const st=G["g:draw"]||{},g=($("dgt").value||"").trim();if(!g)return;const ok=stripAl(g)===stripAl(WORDS[st.wi]);await put("dg:"+st.r,{g:g.slice(0,40),ok,by:ME,at:Date.now()});if(!ok)toast("لأ، جرب تاني");return render()}
+  if(t.dataset.juz){const k="kh:"+t.dataset.juz,x=O[k]||{};if(x.by&&x.by!==ME&&!x.done)return toast("الجزء دا مع "+x.by);
+    if(!x.by)await put(k,{by:ME,at:Date.now()});else if(!x.done)await put(k,{...x,done:true,at:Date.now()});else if(x.by===ME)await del(k);return render()}
+  if(t.id==="khnew"){await put("khn:",{n:((O["khn:"]||{}).n||0)+1,at:Date.now()});for(let i=1;i<=30;i++)if(O["kh:"+i])await del("kh:"+i);toast("ربنا يتقبل 🤍");return render()}
+  if(t.dataset.dz){const k="dz:"+dayKey()+":"+ME,v=[...((O[k]||{}).v||[])];v[+t.dataset.dz]=!v[+t.dataset.dz];await put(k,{v,at:Date.now()});return render()}
+  if(t.id==="dusend"){const v=($("dut").value||"").trim();if(!v)return;await put("du:"+newId("d"),{from:ME,to:OTHER(),t:v.slice(0,500),at:Date.now()});$("dut").value="";$("dut").blur();toast("اتبعتت 🤍");return render()}
+  if(t.id==="hlsave"||t.id==="hlw+"||t.id==="hlw-"||t.id==="hlsp"){const k="hl:"+dayKey()+":"+ME,x={...(O[k]||{})};
+    if(t.id==="hlsave")x.steps=Math.max(0,Math.min(100000,+($("hls").value||0)));if(t.id==="hlw+")x.water=(+x.water||0)+1;if(t.id==="hlw-")x.water=Math.max(0,(+x.water||0)-1);if(t.id==="hlsp")x.sport=!x.sport;
+    x.at=Date.now();await put(k,x);return render()}
+  if(t.id==="hlgsave"){const g=+($("hlg").value||0);if(g>0)await put("hg:",{steps:Math.round(g),at:Date.now()});return render()}
+  if(t.id==="lradd"){const f=($("lrf").value||"").trim(),b=($("lrb").value||"").trim();if(!f||!b)return toast("اكتب الوش والضهر");await put("lr:"+newId("l"),{f:f.slice(0,120),b:b.slice(0,200),by:ME,at:Date.now()});$("lrf").value="";$("lrb").value="";document.activeElement&&document.activeElement.blur();return render()}
+  if(t.id==="lrflip"){const todo=Object.entries(O).filter(([k,x])=>k.startsWith("lr:")&&x&&x.by!==ME&&!O["lk:"+k.slice(3)+":"+ME]).sort((a,b)=>a[1].at-b[1].at);const c=todo[lrIdx];if(c){const id=c[0].slice(3);lrFlip[id]=!lrFlip[id]}return render()}
+  if(t.id==="lrnext"){lrIdx++;return render()}
+  if(t.id==="lrprev"){lrIdx=Math.max(0,lrIdx-1);return render()}
+  if(t.id==="lrknow"){const todo=Object.entries(O).filter(([k,x])=>k.startsWith("lr:")&&x&&x.by!==ME&&!O["lk:"+k.slice(3)+":"+ME]).sort((a,b)=>a[1].at-b[1].at);const c=todo[lrIdx];if(c)await put("lk:"+c[0].slice(3)+":"+ME,{at:Date.now()});return render()}
+  if(t.dataset.lrdel){await del("lr:"+t.dataset.lrdel);return render()}
+  if(t.dataset.bgf){bgf=t.dataset.bgf;return render()}
+  if(t.dataset.bgc){app.querySelectorAll("[data-bgc]").forEach(b=>b.classList.toggle("on",b===t));return}
+  if(t.id==="bgadd"){const n=($("bgn").value||"").trim();if(!n)return toast("اكتب البند الأول");const cat=(app.querySelector("[data-bgc].on")||{}).dataset?.bgc||"تاني";
+    await put("bg:"+newId("b"),{t:n.slice(0,80),cat,est:Math.max(0,+($("bge").value||0)),paid:Math.max(0,+($("bgp").value||0)),by:ME,at:Date.now()});return render()}
+  if(t.dataset.bgpay){const k="bg:"+t.dataset.bgpay,x=O[k];if(!x)return;ask("المبلغ اللي اتدفع لحد دلوقتي (جنيه)",String(x.paid||""),async v=>{await put(k,{...x,paid:Math.max(0,+v||0)});render()});return}
+  if(t.dataset.bgdel){await del("bg:"+t.dataset.bgdel);return render()}
+  if(t.id==="bgtsave"){await put("bgt:",{total:Math.max(0,+($("bgtot").value||0)),at:Date.now()});return render()}
   if(t.id==="gfsend"){const v=($("gft").value||"").trim();if(!v)return toast("اكتب حاجة الأول");const gid=state.g,st=gState(gid);await gStore(gid).put("ga:"+gid+":"+st.r+":"+ME,{a:v.slice(0,500),at:Date.now()});$("gft").blur();return render()}
   if(t.dataset.mde){const cur=O["md:"+ME]||{};await put("md:"+ME,{...cur,e:t.dataset.mde,at:Date.now()});return render()}
   if(t.id==="mdsave"){const cur=O["md:"+ME]||{};await put("md:"+ME,{...cur,t:($("mdt").value||"").trim().slice(0,140),at:Date.now()});$("mdt").blur();toast("اتحدث");return render()}
