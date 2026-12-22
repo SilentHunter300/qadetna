@@ -1,5 +1,5 @@
 // يخلي الصفحة تتثبت كتطبيق. بيجيب أحدث نسخة من النت كل مرة (من غير كاش)، ولو النت قاطع يفتح آخر نسخة محفوظة.
-const C="qadetna-v8";
+const C="qadetna-v9";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","./index.html"])))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

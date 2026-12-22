@@ -108,6 +108,9 @@ main{padding:20px 0 60px}
 .mi .out{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font-size:17px}
 .mi input{width:100%;font:18px inherit;font-family:inherit;letter-spacing:4px;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit;direction:ltr}
 .mi .go{background:var(--red);color:#fff;font-weight:700}
+.reacts{display:flex;gap:6px;flex-wrap:wrap}.reacts button{min-height:40px;width:44px;padding:0;font-size:22px;background:var(--bg);border:1px solid var(--line);border-radius:12px}.reacts button.on{background:var(--red);border-color:var(--red)}
+.mi textarea{width:100%;min-height:70px;font:16px/1.5 inherit;font-family:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit}
+.badge{display:inline-block;background:#fff;color:var(--red);border-radius:999px;padding:0 8px;font-weight:700;margin-inline-start:6px}
 .subh{font-family:Lalezar,sans-serif;font-size:22px;margin:16px 0 8px}
 </style>
 <main class="wrap" id="app"></main>
@@ -282,7 +285,8 @@ let state={v:"home",m:0,s:0,i:0};
 let cards={},extras=[],done={},live=null,sb=null,ch=null,online=false,peers=[];
 let ROOM=(location.hash.slice(1)||LS.get("q_room")||"").trim(),ME=LS.get("q_me")||"";
 let together=LS.get("q_together")!=="0";
-let O={},wf="all",mOpen="",mPlain={},G={},BG={},bagN={2:{},3:{},4:{}},bprevN={},bprev=false,BROOM="",bcards={},bagree={},binit=false,bLoaded=false,chB=null,pinPending="";
+const REACTS=["♥","😍","🥹","😂","🔥"];
+let mCode={},O={},wf="all",mOpen="",mPlain={},G={},BG={},bagN={2:{},3:{},4:{}},bprevN={},bprev=false,BROOM="",bcards={},bagree={},binit=false,bLoaded=false,chB=null,pinPending="";
 $("together").checked=together;
 
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2000)};
@@ -304,14 +308,14 @@ function apply(key,value){
   const p=key.indexOf(":"),k=p<0?key:key.slice(0,p),id=key.slice(p+1);
   if(key==="live"){live=value;return}
   if(/^(g|ga|gs|xo)(:|$)/.test(key)){G[key]=value;return}
-  if(/^(wl|wr|msg|mo):/.test(key)){O[key]=value;return}
+  if(/^(wl|wr|msg|mo|mr):/.test(key)){O[key]=value;return}
   if(k==="card")cards[id]=value;
   else if(k==="extra"){extras=extras.filter(x=>x.id!==id);extras.push({id,...value})}
   else if(k==="done")done[id]=value;
 }
 function unapply(key){
   if(/^(g|ga|gs|xo)(:|$)/.test(key)){delete G[key];return}
-  if(/^(wl|wr|msg|mo):/.test(key)){delete O[key];return}
+  if(/^(wl|wr|msg|mo|mr):/.test(key)){delete O[key];return}
   const p=key.indexOf(":"),k=key.slice(0,p),id=key.slice(p+1);
   if(k==="card")delete cards[id];else if(k==="extra")extras=extras.filter(x=>x.id!==id);else if(k==="done")delete done[id];
 }
@@ -357,6 +361,10 @@ async function connect(){
   ch.on("broadcast",{event:"put"},({payload})=>{
       if(!payload||typeof payload.key!=="string")return;
       apply(payload.key,payload.value);
+      {const k=payload.key,v=payload.value||{},id=k.split(":")[1],m=O["msg:"+id];
+       if(k.startsWith("msg:")&&v.to===ME)toast(v.replyTo?"جالك رد على رسالتك 💌":"جالك رسالة جديدة 💌");
+       else if(k.startsWith("mo:")&&m&&m.from===ME)toast(OTHER()+" "+vb("فتحت","فتح")+" رسالتك ♥");
+       else if(k.startsWith("mr:")&&m&&m.from===ME)toast(OTHER()+" "+vb("ردت","رد")+" على رسالتك "+(v.e||""));}
       if(payload.key==="live"){if(together&&live)go({v:live.v,m:live.m,s:live.s,i:live.i,g:live.g,l:live.l},true)}else safeRender();
     })
     .on("broadcast",{event:"del"},({payload})=>{if(payload&&typeof payload.key==="string"){unapply(payload.key);safeRender()}})
@@ -466,6 +474,11 @@ async function mKey(code,salt){const enc=new TextEncoder(),k=await crypto.subtle
 async function encMsg(text,code){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await mKey(code,salt),new TextEncoder().encode(text));return{ct:b64(ct),iv:b64(iv),salt:b64(salt)}}
 async function decMsg(m,code){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.iv)},await mKey(code,unb64(m.salt)),unb64(m.ct));return new TextDecoder().decode(pt)}
+const OTHER=()=>ME==="يوسف"?"نسمة":"يوسف",vb=(f,m)=>OTHER()==="نسمة"?f:m;
+function msgNews(){const seen=+(LS.get("q_mseen")||0);let n=0;
+  Object.entries(O).forEach(([k,v])=>{if(!v)return;const id=k.split(":")[1],m=O["msg:"+id];
+    if(k.startsWith("msg:")&&v.to===ME&&!O["mo:"+id])n++;
+    else if((k.startsWith("mo:")||k.startsWith("mr:"))&&m&&m.from===ME&&(v.at||0)>seen)n++;});return n}
 const fmtD=t=>{try{return new Date(t).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}catch(e){return""}};
 
 /* ---------- العرض ---------- */
@@ -476,7 +489,7 @@ function render(){
     const CATS=[
       {k:"qhome",t:"قعدات",d:`${nS} قعدة نتكلم فيها · خلصنا ${all}`,c:"#e0217a",big:1},
       {k:"games",t:"ألعاب سوا",d:"ده ولا ده لايف، مين فينا، تعرفني قد إيه، XO",c:"#e8664f"},
-      {k:"ours",t:"حاجاتنا",d:"قايمة المشاهدة، رسايل بالرقم السري، وأكتر",c:"#b9763a"},
+      {k:"ours",t:"حاجاتنا",d:msgNews()?`في جديد في الرسايل (${msgNews()})`:"قايمة المشاهدة، رسايل بالرقم السري، وأكتر",c:"#b9763a"},
       {k:"bhome",t:"بيننا",d:"الكلام الخاص · بالرقم السري",c:"#4a2c2a"},
       {k:"mem",t:"ذكرياتنا",d:"تواريخنا المهمة",c:"#a05a7a",soon:1}];
     app.innerHTML=`<div class="cats">${CATS.map(x=>`<button class="cat${x.big?" big":""}" data-cat="${x.k}"${x.soon?' data-soon="1"':""} style="background:${x.c}"><div><h3>${x.t}</h3><small>${x.d}</small></div>${x.soon?'<span class="soon">قريب</span>':""}</button>`).join("")}</div>
@@ -547,9 +560,9 @@ function render(){
     </div>`;
     $("qt").textContent=Q[state.i];$("note").value=cm.note||"";
   }else if(v==="ours"){
-    const unread=Object.entries(O).filter(([k,m])=>k.startsWith("msg:")&&m&&m.to===ME&&!O["mo:"+k.slice(4)]).length;
+    const unread=msgNews();
     const nW=Object.keys(O).filter(k=>k.startsWith("wl:")).length;
-    const T=[{k:"watch",t:"قايمة المشاهدة",d:`أفلام، مسلسلات، أنمي · ${nW} في القايمة`,c:"#e0217a"},{k:"msgs",t:"رسايل بالرقم السري",d:unread?`عندك ${unread} رسالة جديدة`:"سيب رسالة متتفتحش غير بالرقم",c:"#9c2a5c"},
+    const T=[{k:"watch",t:"قايمة المشاهدة",d:`أفلام، مسلسلات، أنمي · ${nW} في القايمة`,c:"#e0217a"},{k:"msgs",t:"رسايل بالرقم السري",d:unread?`في جديد (${unread})`:"سيب رسالة متتفتحش غير بالرقم",c:"#9c2a5c"},
       {t:"مود النهارده",d:"",c:"#b9763a",soon:1},{t:"برطمان الرسايل",d:"",c:"#d9577f",soon:1},{t:"لستة الفرح والشقة",d:"",c:"#6f4e37",soon:1},{t:"عجلة القرار",d:"",c:"#a05a7a",soon:1}];
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>حاجاتنا</h2></div>
     <div class="cats">${T.map(x=>`<button class="cat" ${x.soon?'data-cat="x" data-soon="1"':`data-cat="${x.k}"`} style="background:${x.c}"><div><h3>${x.t}</h3><small>${x.d}</small></div>${x.soon?'<span class="soon">قريب</span>':""}</button>`).join("")}</div>`;
@@ -564,13 +577,17 @@ function render(){
       ${x.st===2?NAMES.map(n=>`<div class="stars"><span>${n}</span>${[1,2,3,4,5].map(s=>`<button ${n===ME?`data-wr="${x.id}|${s}"`:"disabled"} class="${rt(x.id,n)>=s?"on":""}" aria-label="${s} من 5">♥</button>`).join("")}</div>`).join(""):""}</div>`).join(""):`<p class="empty">القايمة فاضية. ضيفوا أول حاجة نفسكم تشوفوها.</p>`}</div>`;
     app.querySelectorAll("[data-wt]").forEach(e=>{const x=O["wl:"+e.dataset.wt];e.textContent=x?x.t:""});
   }else if(v==="msgs"){
-    const other=ME==="يوسف"?"نسمة":"يوسف";
+    const other=ME==="يوسف"?"نسمة":"يوسف";LS.set("q_mseen",String(Date.now()));
     const all=Object.entries(O).filter(([k,m])=>k.startsWith("msg:")&&m).map(([k,m])=>({id:k.slice(4),...m})).sort((a,b)=>b.at-a.at);
     const inbox=all.filter(m=>m.to===ME),sent=all.filter(m=>m.from===ME);
     const item=(m,mine)=>{const opened=!!O["mo:"+m.id],open=mOpen===m.id,plain=mPlain[m.id];
-      return `<div class="mi"><div class="hd" style="display:flex;justify-content:space-between;gap:8px"><b>${mine?"ليك يا "+other:"من "+m.from}</b><small>${fmtD(m.at)}${mine?(opened?" · اتفتحت ✓":" · لسه متفتحتش"):(opened?" · فتحتها":" · جديدة")}</small></div>
+      const re=(O["mr:"+m.id]||{}).e;
+      return `<div class="mi"><div class="hd" style="display:flex;justify-content:space-between;gap:8px"><b>${mine?(m.replyTo?"ردك لـ"+other:"ليك يا "+other):(m.replyTo?"رد "+m.from+" على رسالتك":"من "+m.from)}</b><small>${fmtD(m.at)}${mine?(opened?" · "+vb("فتحتها ✓","فتحها ✓"):" · لسه متفتحتش"):(opened?" · فتحتها":" · جديدة")}${mine&&re?" · "+vb("ردت","رد")+" "+re:""}</small></div>
       ${m.hint?`<small data-mh="${m.id}"></small>`:""}
-      ${plain!=null?`<div class="out" data-mo="${m.id}"></div><button class="alt" data-mclose="${m.id}" style="background:var(--bg)">اقفلها</button>`:
+      ${plain!=null?`<div class="out" data-mo="${m.id}"></div>
+        ${!mine?`<div class="reacts">${REACTS.map(e=>`<button data-mreact="${m.id}|${e}" class="${re===e?"on":""}" aria-label="ريأكشن ${e}">${e}</button>`).join("")}</div>
+        <textarea id="mrep-${m.id}" placeholder="اكتب رد… هيتقفل بنفس الرقم"></textarea><button class="go" data-mreply="${m.id}">ابعت الرد</button>`:""}
+        <button class="alt" data-mclose="${m.id}" style="background:var(--bg)">اقفلها</button>`:
         open?`<input id="mc" type="password" inputmode="numeric" autocomplete="off" placeholder="الرقم"><button class="go" data-mtry="${m.id}">افتح</button>`:
         `<button class="go" data-mopen="${m.id}">${mine?"افتحها تشوفها":"افتح الرسالة"}</button>`}
       ${mine?`<button data-mdel="${m.id}" style="background:transparent;color:var(--soft);min-height:36px">امسح الرسالة</button>`:""}</div>`};
@@ -642,8 +659,13 @@ app.addEventListener("click",async e=>{
     toast("اتقفلت واتبعتت. قول الرقم لـ"+(ME==="يوسف"?"نسمة":"يوسف"));return render()}
   if(t.dataset.mopen){mOpen=t.dataset.mopen;return render()}
   if(t.dataset.mtry){const id=t.dataset.mtry,m=O["msg:"+id],code=($("mc").value||"").trim();if(!m)return;
-    try{mPlain[id]=await decMsg(m,code);mOpen="";if(m.to===ME&&!O["mo:"+id])put("mo:"+id,{at:Date.now()});$("mc")&&$("mc").blur();render()}catch(err){toast("الرقم غلط")}return}
-  if(t.dataset.mclose){delete mPlain[t.dataset.mclose];return render()}
+    try{mPlain[id]=await decMsg(m,code);mCode[id]=code;mOpen="";if(m.to===ME&&!O["mo:"+id])put("mo:"+id,{at:Date.now()});$("mc")&&$("mc").blur();render()}catch(err){toast("الرقم غلط")}return}
+  if(t.dataset.mclose){delete mPlain[t.dataset.mclose];delete mCode[t.dataset.mclose];return render()}
+  if(t.dataset.mreact){const [id,e]=t.dataset.mreact.split("|");const cur=(O["mr:"+id]||{}).e;if(cur===e)await del("mr:"+id);else await put("mr:"+id,{e,at:Date.now()});return render()}
+  if(t.dataset.mreply){const id=t.dataset.mreply,ta=$("mrep-"+id),text=(ta&&ta.value||"").trim(),code=mCode[id],m=O["msg:"+id];
+    if(!text)return toast("اكتب الرد الأول");if(!code||!m)return toast("افتح الرسالة تاني");
+    t.disabled=true;const enc=await encMsg(text.slice(0,3000),code);const rid="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    await put("msg:"+rid,{from:ME,to:m.from,...enc,hint:"نفس رقم رسالتك",replyTo:id,at:Date.now()});ta.value="";ta.blur();toast("اتبعت الرد");return render()}
   if(t.dataset.mdel){const id=t.dataset.mdel;await del("msg:"+id);if(O["mo:"+id])del("mo:"+id);delete mPlain[id];return render()}
   if(t.dataset.game)return go({v:"game",g:t.dataset.game});
   if(t.id==="bgame")return go({v:"bgame",g:"bdwl"});
