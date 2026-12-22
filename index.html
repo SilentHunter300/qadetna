@@ -96,6 +96,10 @@ main{padding:20px 0 60px}
 .dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
 .dots button{width:14px;height:14px;min-height:14px;border-radius:50%;background:rgba(255,255,255,.35);padding:0}
 .dots button.now{background:#fff;transform:scale(1.25)}
+.dots button.ok{background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 3px rgba(0,0,0,.25)}
+.chiprow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cdone{min-height:36px;padding:4px 14px;border-radius:999px;font-size:14px;font-weight:700;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.cdone.on{background:#2e8b57;color:#fff;border-color:#2e8b57}
 .qcard{background:var(--card);color:var(--ink);border-radius:22px;padding:22px 20px;min-height:260px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);animation:pop .25s ease}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .chip{align-self:flex-start;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
@@ -262,7 +266,11 @@ function deck(m,s){
   const last=base.length&&base[base.length-1].lv[1]==="قفلة"?base.pop():null;
   return [...base,...ex,...(last?[last]:[])];
 }
-const moodDone=m=>M[m].ss.filter((_,s)=>done[sid(m,s)]).length;
+const cardDone=id=>!!(cards[id]&&cards[id].done);
+const sesCount=(m,s)=>deck(m,s).filter(c=>cardDone(c.id)).length;
+const sesDone=(m,s)=>{const d=deck(m,s);return d.length>0&&d.every(c=>cardDone(c.id))};
+const moodDone=m=>M[m].ss.filter((_,s)=>sesDone(m,s)).length;
+const allDone=()=>M.reduce((n,md,m)=>n+md.ss.filter((_,s)=>sesDone(m,s)).length,0);
 
 /* ---------- الحفظ والتزامن ---------- */
 function apply(key,value){
@@ -372,6 +380,8 @@ function block(){
 }
 const bothAgreed=()=>bagree["يوسف"]&&bagree["نسمة"];
 const both2=()=>bagree2["يوسف"]&&bagree2["نسمة"];
+const bDone=id=>!!(bcards[id]&&bcards[id].done);
+const bCount=(L2,s)=>(L2?BS2:BS)[s].q.filter((_,i)=>bDone((L2?"2-":"")+s+"-"+i)).length;
 const previewing=()=>/^b/.test(state.v)&&((bprev&&!bothAgreed())||(bprev2&&state.l===2&&!both2()));
 
 /* ---------- محرك الألعاب: كل واحد يجاوب في السر، والإجابات تظهر لما الاتنين يجاوبوا ---------- */
@@ -422,7 +432,7 @@ function xoMove(k){const st=xoState();if(st.w||st.t!==ME||st.b[k]!=="-")return;c
 function render(){
   const v=state.v;
   if(v==="home"){
-    const nS=M.reduce((n,md)=>n+md.ss.length,0),all=Object.keys(done).length;
+    const nS=M.reduce((n,md)=>n+md.ss.length,0),all=allDone();
     const CATS=[
       {k:"qhome",t:"قعدات",d:`${nS} قعدة نتكلم فيها · خلصنا ${all}`,c:"#e0217a",big:1},
       {k:"games",t:"ألعاب سوا",d:"ده ولا ده لايف، مين فينا، تعرفني قد إيه، XO",c:"#e8664f"},
@@ -432,22 +442,22 @@ function render(){
     app.innerHTML=`<div class="cats">${CATS.map(x=>`<button class="cat${x.big?" big":""}" data-cat="${x.k}"${x.soon?' data-soon="1"':""} style="background:${x.c}"><div><h3>${x.t}</h3><small>${x.d}</small></div>${x.soon?'<span class="soon">قريب</span>':""}</button>`).join("")}</div>
     <div class="quick"><button id="share">لينك القعدة</button><button id="whoami">أنا ${ME==="نسمة"?"نسمة":"يوسف"} · غيّر</button></div>`;
   }else if(v==="qhome"){
-    const all=Object.keys(done).length;
+    const all=allDone();
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>قعدات</h2></div><div class="moods">${M.map((md,m)=>`<button class="mood" data-mood="${m}" style="background:${md.c}"><h3>${md.t}</h3><div><small>${moodDone(m)} من 6 قعدات</small><div class="bar"><b style="width:${moodDone(m)/6*100}%"></b></div></div></button>`).join("")}</div>
     <div class="quick"><button id="rand">قعدة عشوائية</button><button id="favs">الكروت المحفوظة</button></div>
     <p class="empty" style="padding:16px 0 0">خلصتوا ${all} من ${M.reduce((n,md)=>n+md.ss.length,0)} قعدة</p>`;
   }else if(v==="mood"){
     const md=M[state.m];
     app.innerHTML=`<div class="top"><button class="back" data-go="qhome">رجوع</button><h2 style="color:${md.c}">${md.t}</h2></div>
-    <div class="list">${md.ss.map((ss,s)=>`<button class="ses${done[sid(state.m,s)]?" done":""}" data-ses="${s}"><b>${ss.t}</b><span>${done[sid(state.m,s)]?"خلصناها ✓":deck(state.m,s).length+" كروت"}</span></button>`).join("")}</div>`;
+    <div class="list">${md.ss.map((ss,s)=>`<button class="ses${sesDone(state.m,s)?" done":""}" data-ses="${s}"><b>${ss.t}</b><span>${sesDone(state.m,s)?"خلصناها ✓":sesCount(state.m,s)+" من "+deck(state.m,s).length+" خلصوا"}</span></button>`).join("")}</div>`;
   }else if(v==="play"){
     const md=M[state.m],d=deck(state.m,state.s);
     if(state.i>=d.length)state.i=Math.max(0,d.length-1);
     const c=d[state.i],cm=c?cards[c.id]||{}:{};
     app.innerHTML=`<div class="top"><button class="back" data-go="mood">رجوع</button><h2>${md.ss[state.s].t}</h2></div>
     <div class="stage" style="background:${md.c}">
-      <div class="dots">${d.map((_,i)=>`<button data-i="${i}" class="${i===state.i?"now":""}" aria-label="كارت ${i+1}"></button>`).join("")}</div>
-      ${c?`<div class="qcard"><span class="chip ${c.lv[0]}">${c.lv[1]} · ${state.i+1}/${d.length}${c.edited?" · متعدل":""}</span><div class="qtext" id="qt"></div><textarea id="note" placeholder="ملاحظة أو اتفاق نفتكره…"></textarea></div>`:`<div class="qcard"><p class="empty">مفيش كروت هنا. ضيفوا كارت جديد.</p></div>`}
+      <div class="dots">${d.map((x,i)=>`<button data-i="${i}" class="${i===state.i?"now":""}${cardDone(x.id)?" ok":""}" aria-label="كارت ${i+1}${cardDone(x.id)?"، خلص":""}"></button>`).join("")}</div>
+      ${c?`<div class="qcard"><div class="chiprow"><span class="chip ${c.lv[0]}">${c.lv[1]} · ${state.i+1}/${d.length}${c.edited?" · متعدل":""}</span><button class="cdone${cardDone(c.id)?" on":""}" id="cdone">${cardDone(c.id)?"خلصناه ✓":"علّم إنه خلص"}</button></div><div class="qtext" id="qt"></div><textarea id="note" placeholder="ملاحظة أو اتفاق نفتكره…"></textarea></div>`:`<div class="qcard"><p class="empty">مفيش كروت هنا. ضيفوا كارت جديد.</p></div>`}
       <div class="nav"><button id="prev" ${state.i<=0?"disabled":""}>السابق</button><button class="next" id="next">${state.i>=d.length-1?"آخر كارت":"التالي"}</button></div>
     </div>
     <div class="tools">
@@ -456,7 +466,7 @@ function render(){
       <button id="hide" ${c?"":"disabled"}>شيله</button>
       <button id="add">ضيف كارت</button>
     </div>
-    <button class="finish" id="fin">${done[sid(state.m,state.s)]?"رجّعها مش متخلصة":"خلصنا القعدة دي"}</button>`;
+    <p class="empty" style="padding:10px 0 0">${sesDone(state.m,state.s)?"خلصتوا القعدة دي كلها ♥":"خلصتوا "+sesCount(state.m,state.s)+" من "+d.length+" كروت في القعدة دي"}</p>`;
     if(c){$("qt").textContent=c.text;$("note").value=cm.note||""}
   }else if((v==="bhome"||v==="bplay")&&!BROOM){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>بيننا</h2></div>
@@ -474,9 +484,9 @@ function render(){
       <button class="alt" id="block">اقفل القسم على الموبايل دا</button></div>`;
     }else{
       app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>بيننا</h2></div>
-      ${bothAgreed()?"":`<p class="empty" style="padding:0 0 12px">معاينة لوحدك: ${other} مش ${other==="نسمة"?"شايفة":"شايف"} اللي بتعمله، والقسم هيتفتح للاتنين لما ${other==="نسمة"?"توافق":"يوافق"}.</p>`}<div class="lvl"><h3>المستوى 1 · قرب وحنية</h3><div class="list">${BS.map((b,s)=>`<button class="ses" data-bses="${s}"><b>${b.t}</b><span>${b.q.length} كروت</span></button>`).join("")}</div></div>
+      ${bothAgreed()?"":`<p class="empty" style="padding:0 0 12px">معاينة لوحدك: ${other} مش ${other==="نسمة"?"شايفة":"شايف"} اللي بتعمله، والقسم هيتفتح للاتنين لما ${other==="نسمة"?"توافق":"يوافق"}.</p>`}<div class="lvl"><h3>المستوى 1 · قرب وحنية</h3><div class="list">${BS.map((b,s)=>`<button class="ses" data-bses="${s}"><b>${b.t}</b><span>${bCount(false,s)} من ${b.q.length} خلصوا</span></button>`).join("")}</div></div>
       <div class="lvl"><h3>لعبة</h3><div class="list"><button class="ses" id="bgame"><b>ده ولا ده رومانسي</b><span>${BDWL.length} سؤال</span></button></div></div>
-      ${(both2()||(bprev2&&bagree2[ME]))?`<div class="lvl"><h3>المستوى 2 · توقعات وتجهيز للجواز</h3>${both2()?"":`<p class="empty" style="padding:0 0 8px">معاينة لوحدك للمستوى 2.</p>`}<div class="list">${BS2.map((b,s)=>`<button class="ses" data-bses2="${s}"><b>${b.t}</b><span>${b.q.length} كروت</span></button>`).join("")}</div></div>`:
+      ${(both2()||(bprev2&&bagree2[ME]))?`<div class="lvl"><h3>المستوى 2 · توقعات وتجهيز للجواز</h3>${both2()?"":`<p class="empty" style="padding:0 0 8px">معاينة لوحدك للمستوى 2.</p>`}<div class="list">${BS2.map((b,s)=>`<button class="ses" data-bses2="${s}"><b>${b.t}</b><span>${bCount(true,s)} من ${b.q.length} خلصوا</span></button>`).join("")}</div></div>`:
       `<div class="lvl"><h3>المستوى 2 · توقعات وتجهيز للجواز</h3><p class="empty" style="padding:0 0 8px">بيتفتح لما الاتنين يكونوا جاهزين: كلام عن التوقعات، والمخاوف، والمعلومات والصحة، ولغة القرب.</p>
         <div class="who2"><span>يوسف ${bagree2["يوسف"]?"✓ جاهز":"· لسه"}</span><span>نسمة ${bagree2["نسمة"]?"✓ جاهزة":"· لسه"}</span></div>
         <div class="list" style="margin-top:10px">${bagree2[ME]?`<button class="ses" id="bprev2"><b>اتفرج على المستوى 2 لوحدي</b><span>معاينة</span></button>`:`<button class="ses" id="bagree2"><b>أنا جاهز نفتح المستوى 2</b><span>موافقة</span></button>`}</div></div>`}
@@ -490,8 +500,8 @@ function render(){
     const id=(L2?"2-":"")+state.s+"-"+state.i,cm=bcards[id]||{};
     app.innerHTML=`<div class="top"><button class="back" data-go="bhome">رجوع</button><h2>${b.t}</h2></div>
     <div class="stage" style="background:${BCOL}">
-      <div class="dots">${Q.map((_,i)=>`<button data-i="${i}" class="${i===state.i?"now":""}" aria-label="كارت ${i+1}"></button>`).join("")}</div>
-      <div class="qcard"><span class="chip l3">المستوى ${L2?2:1} · ${state.i+1}/${Q.length}</span><div class="qtext" id="qt"></div><textarea id="note" placeholder="ملاحظة بيننا (محفوظة بالرقم السري)…"></textarea></div>
+      <div class="dots">${Q.map((_,i)=>{const k=(L2?"2-":"")+state.s+"-"+i;return `<button data-i="${i}" class="${i===state.i?"now":""}${bDone(k)?" ok":""}" aria-label="كارت ${i+1}"></button>`}).join("")}</div>
+      <div class="qcard"><div class="chiprow"><span class="chip l3">المستوى ${L2?2:1} · ${state.i+1}/${Q.length}</span><button class="cdone${bDone(id)?" on":""}" id="bdone">${bDone(id)?"خلصناه ✓":"علّم إنه خلص"}</button></div><div class="qtext" id="qt"></div><textarea id="note" placeholder="ملاحظة بيننا (محفوظة بالرقم السري)…"></textarea></div>
       <div class="nav"><button id="prev" ${state.i<=0?"disabled":""}>السابق</button><button class="next" id="next">${state.i>=Q.length-1?"آخر كارت":"التالي"}</button></div>
     </div>`;
     $("qt").textContent=Q[state.i];$("note").value=cm.note||"";
@@ -551,6 +561,7 @@ app.addEventListener("click",async e=>{
     return}
   if(t.id==="pinNew"){BROOM=pinPending;pinPending="";LS.set("q_broom_"+ROOM,BROOM);await bput("init",{by:ME,at:Date.now()});bconnect();render();return toast("اتعمل الرقم السري. قوله لـ"+(ME==="يوسف"?"نسمة":"يوسف"))}
   if(t.id==="pinRetry"){pinPending="";return render()}
+  if(t.id==="bdone"){const id=(state.l===2?"2-":"")+state.s+"-"+state.i;bput("bcard:"+id,{...(bcards[id]||{}),done:!bDone(id)});return render()}
   if(t.id==="bpreview"){bprev=true;return render()}
   if(t.id==="bagree"){await bput("agree:"+ME,{at:Date.now()});return render()}
   if(t.id==="block"){block();toast("اتقفل على الموبايل دا");return go({v:"home"})}
@@ -559,7 +570,7 @@ app.addEventListener("click",async e=>{
   else if(t.dataset.go)go({v:t.dataset.go});
   else if(t.dataset.i)go({i:+t.dataset.i});
   else if(t.dataset.open){const id=t.dataset.open,p=id.split("-");let m,s;if(p.length===3){m=+p[0];s=+p[1]}else{const x=extras.find(e=>e.id===id);if(!x)return;m=x.m;s=x.s}go({v:"play",m,s,i:Math.max(0,deck(m,s).findIndex(y=>y.id===id))})}
-  else if(t.id==="rand"){const open=[];M.forEach((md,m)=>md.ss.forEach((_,s)=>{if(!done[sid(m,s)])open.push([m,s])}));const pool=open.length?open:M.flatMap((md,m)=>md.ss.map((_,s)=>[m,s]));const [m,s]=pool[Math.floor(Math.random()*pool.length)];go({v:"play",m,s,i:0})}
+  else if(t.id==="rand"){const open=[];M.forEach((md,m)=>md.ss.forEach((_,s)=>{if(!sesDone(m,s))open.push([m,s])}));const pool=open.length?open:M.flatMap((md,m)=>md.ss.map((_,s)=>[m,s]));const [m,s]=pool[Math.floor(Math.random()*pool.length)];go({v:"play",m,s,i:0})}
   else if(t.id==="favs")go({v:"favs"});
   else if(t.id==="share"){try{await navigator.clipboard.writeText(link());toast("اتنسخ اللينك، ابعته على الواتساب")}catch(err){ask("انسخ اللينك دا وابعته",link(),()=>{})}}
   else if(t.id==="whoami"){$("setup").hidden=false;$("roomPart").hidden=true;document.querySelectorAll("[data-me]").forEach(b=>b.classList.toggle("sel",b.dataset.me===ME))}
@@ -569,7 +580,7 @@ app.addEventListener("click",async e=>{
   else if(t.id==="edit"&&c)ask("عدّلوا السؤال",c.text,v=>saveCard(c.id,{text:v}));
   else if(t.id==="hide"&&c){saveCard(c.id,{hidden:true});toast("اتشال الكارت")}
   else if(t.id==="add")ask("كارت جديد للقعدة دي","",v=>{const id="x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);put("extra:"+id,{m:state.m,s:state.s,text:v,at:Date.now(),by:ME});go({i:deck(state.m,state.s).findIndex(y=>y.id===id)})})
-  else if(t.id==="fin"){const k=sid(state.m,state.s);if(done[k]){del("done:"+k);render()}else{put("done:"+k,{at:Date.now()});toast("برافو عليكم ♥");go({v:"mood"})}}
+  else if(t.id==="cdone"&&c){const was=cardDone(c.id);saveCard(c.id,{done:!was});if(!was&&sesDone(state.m,state.s))toast("خلصتوا القعدة دي كلها ♥")}
 });
 addEventListener("keydown",e=>{if((state.v!=="play"&&state.v!=="bplay")||/TEXTAREA|INPUT/.test(document.activeElement.tagName)||$("dlg").open)return;if(e.key==="ArrowLeft")$("next")?.click();if(e.key==="ArrowRight")$("prev")?.click()});
 $("together").onchange=e=>{together=e.target.checked;LS.set("q_together",together?"1":"0");showStatus();if(together&&live)go({v:live.v,m:live.m,s:live.s,i:live.i,g:live.g,l:live.l},true);toast(together?"أي حد يقلب كارت، هيتقلب عند التاني":"دلوقتي كل واحد بيتنقل لوحده")};
