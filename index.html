@@ -670,7 +670,6 @@ function render(){
     }else{
       app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>بيننا</h2></div>
       ${bothAgreed()?"":`<p class="empty" style="padding:0 0 12px">معاينة لوحدك: ${other} مش ${other==="نسمة"?"شايفة":"شايف"} اللي بتعمله، والقسم هيتفتح للاتنين لما ${other==="نسمة"?"توافق":"يوافق"}.</p>`}<div class="lvl"><h3>المستوى 1 · قرب وحنية</h3><div class="list">${BS.map((b,s)=>`<button class="ses" data-bses="${s}"><b>${b.t}</b><span>${bCount(1,s)} من ${b.q.length} خلصوا</span></button>`).join("")}</div></div>
-      <div class="lvl"><h3>🔥 🫦 🍆 🍑</h3><div class="list">${BSH.map((b,s)=>`<button class="ses" data-blv="h" data-bs="${s}"><b>${b.t}</b><span>${bCount("h",s)} من ${b.q.length} خلصوا</span></button>`).join("")}<button class="ses" id="bown"><b>✍️ كروتنا</b><span>${ownCards().length} كارت كتبناهم</span></button></div></div>
       <div class="lvl"><h3>لعبة</h3><div class="list"><button class="ses" id="bgame"><b>ده ولا ده رومانسي</b><span>${BDWL.length} سؤال</span></button></div></div>
       ${[2,3,4,5].map(n=>{const L=LVLS[n],head=`<h3>المستوى ${n} · ${L.t}</h3>`;
         if(!canSee(n-1))return `<div class="lvl off">${head}<p class="empty" style="padding:6px 0">مقفول لحد ما المستوى ${n-1} يتفتح.</p></div>`;
@@ -678,6 +677,7 @@ function render(){
         return `<div class="lvl">${head}<p class="empty" style="padding:0 0 8px">بيتفتح لما الاتنين يكونوا جاهزين: ${L.d}</p>
           <div class="who2"><span>يوسف ${bagN[n]["يوسف"]?"✓ جاهز":"· لسه"}</span><span>نسمة ${bagN[n]["نسمة"]?"✓ جاهزة":"· لسه"}</span></div>
           <div class="list" style="margin-top:10px">${bagN[n][ME]?`<button class="ses" data-bprev="${n}"><b>اتفرج على المستوى ${n} لوحدي</b><span>معاينة</span></button>`:`<button class="ses" data-bagree="${n}"><b>أنا جاهز نفتح المستوى ${n}</b><span>موافقة</span></button>`}</div></div>`}).join("")}
+      <div class="lvl"><h3>المستوى 6 · 🔥 🫦 🍆 🍑</h3><div class="list">${BSH.map((b,s)=>`<button class="ses" data-blv="h" data-bs="${s}"><b>${b.t}</b><span>${bCount("h",s)} من ${b.q.length} خلصوا</span></button>`).join("")}<button class="ses" id="bown"><b>✍️ كروتنا</b><span>${ownCards().length} كارت كتبناهم</span></button></div></div>
       <button class="finish" id="block" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">اقفل القسم على الموبايل دا</button>`;
     }
   }else if(v==="bown"){
