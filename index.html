@@ -88,6 +88,27 @@ main{padding:20px 0 60px}
 .xo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:0 auto}
 .xo button{aspect-ratio:1;font-size:48px;font-family:Lalezar,sans-serif;background:var(--card);color:var(--ink);border-radius:16px}
 .xo button.x{color:var(--red)}.xo button.o{color:#b9763a}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{min-height:38px;padding:4px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.chips button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px;margin-bottom:12px}
+.box input,.box textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit}
+.box textarea{min-height:110px;resize:vertical}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row3 button,.box .go{background:var(--red);color:#fff;font-weight:700}
+.wi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.wi .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.wi b{font-size:18px}.wi small{color:var(--soft)}
+.wi .st{min-height:36px;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.wi .st.s1{background:#f6c89f;border-color:#f6c89f;color:#4a2c2a}.wi .st.s2{background:#2e8b57;border-color:#2e8b57;color:#fff}
+.wi .x{min-height:36px;width:36px;padding:0;background:transparent;color:var(--soft)}
+.stars{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.stars span{min-width:52px;font-size:14px;color:var(--soft)}
+.stars button{min-height:34px;width:34px;padding:0;background:transparent;font-size:22px;color:#d9c3ae}.stars button.on{color:var(--red)}
+.mi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.mi .out{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font-size:17px}
+.mi input{width:100%;font:18px inherit;font-family:inherit;letter-spacing:4px;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit;direction:ltr}
+.mi .go{background:var(--red);color:#fff;font-weight:700}
+.subh{font-family:Lalezar,sans-serif;font-size:22px;margin:16px 0 8px}
 </style>
 <main class="wrap" id="app"></main>
 
@@ -234,12 +255,18 @@ const LV=[["l1","خفيف"],["l1","خفيف"],["l2","شخصي"],["l2","شخصي"
 const ORDER=[0,1,2,3,4,5,8,6,9,7];
 const BS=[{"t": "الحنية والاهتمام", "q": ["إيه أكتر حاجة بتحسسك بالحنية مني؟", "كلمة حلوة بتحب تسمعها مني؟", "حضن ولا مسكة إيد ولا كلمة: إيه أقرب حاجة لقلبك؟", "إمتى كنت محتاج حنية ومعرفتش تقول؟", "الحنية كانت بتبان إزاي في بيتكم؟", "حاجة صغيرة بعملها بتحسسك إني مهتم بيك؟", "تحب أهتم بيك إزاي لما تكون تعبان أو زعلان؟", "إيه الفرق عندك بين الحب والحنية؟", "حاجة حنينة نفسك أعملها كل يوم بعد الجواز؟", "قول للتاني حاجة حنينة دلوقتي."]}, {"t": "الرومانسية", "q": ["الرومانسية معناها إيه بالنسبة لك؟", "أكتر مشهد رومانسي فاكره من فيلم؟", "هدية رومانسية تفرّحك؟", "عشا رومانسي في البيت ولا برا؟", "حاجة رومانسية مستني تعملهالي بعد الجواز؟", "تحب الرومانسية تبقى متخططة ولا عفوية؟", "إيه اللي ممكن يطفي الرومانسية بين اتنين متجوزين؟", "نحافظ على الرومانسية إزاي مع الشغل والضغط؟", "أغنية حاسس إنها بتوصف إحساسك ناحيتي؟", "نوصف ليلة رومانسية بعد الجواز في 3 كلمات."]}, {"t": "القرب واللمسة", "q": ["أنت شخص بيحب القرب ولا بيحتاج مساحة؟", "لما تبقى متوتر، إيه اللي بيريحك أكتر: كلام ولا قرب؟", "الحضن بالنسبة لك معناه إيه؟", "إيه اللي بيحسسك بالأمان وأنت جنب حد بتحبه؟", "في حاجات حاسس إنك محتاج تتعود عليها بالراحة؟", "تحب تقولي إزاي لو حاجة مش مريحاك؟", "إيه اللي بيحسسك إن القرب بيننا فيه احترام؟", "إيه اللي ممكن يكسفك، وأخليك مرتاح إزاي؟", "الصراحة في الحاجات دي سهلة عليك ولا صعبة؟", "نتفق على كلمة نقول بيها «مش مرتاح» من غير كسوف ولا زعل."]}, {"t": "نتكلم براحتنا", "q": ["الكلام في المواضيع الخاصة دي مريح ليك ولا محرج؟", "اتعلمت عن الجواز والعلاقة الخاصة منين وأنت بتكبر؟", "حاجة كنت فاكرها عن الجواز واكتشفت إنها مش صح؟", "إيه اللي بيقلقك أو بتفكر فيه في الموضوع دا؟", "تحب نقرا أو نتعلم سوا عن الجانب دا قبل الجواز؟", "لو حاجة مش واضحة، نسأل مين: دكتور، كتاب، ولا نبحث سوا؟", "إزاي نخلي الكلام في الموضوع دا عادي بيننا مش تقيل؟", "إيه اللي يخليك تثق إنك تقدر تقولي أي حاجة في الموضوع دا؟", "حاجة واحدة عايزني أعرفها عنك في الناحية دي، على أد ما أنت مرتاح؟", "نتفق على الوقت المناسب نفتح فيه المستوى الجاي."]}];
 const BCOL="#9c2a5c";
+const BS3=[{"t": "إحنا والرغبة", "q": ["إيه اللي بيخليك تحس إنك منجذب ليا أكتر؟", "كلمة أو حركة مني بتحسسك إنك مرغوب؟", "تحب مين فينا يبادر أكتر؟", "متوقع القرب يبقى جزء من أسبوعنا قد إيه؟", "إيه اللي ممكن يطفي المود عندك بسرعة؟", "وإيه اللي بيجهزك نفسياً للقرب؟", "تحب القرب يبقى متخطط شوية ولا عفوي؟", "لو حد فينا مش في المود، يقولها إزاي من غير ما التاني يحس إنه مرفوض؟", "التعب والضغط بيأثروا على رغبتك قد إيه؟", "نتفق على كلمة سر بيننا معناها «عايزك قريب»."]}, {"t": "التفضيلات والراحة", "q": ["النور: خافت، ضلمة، ولا مش فارقة؟", "تحب الهدوء ولا مزيكا؟", "إيه اللي بيريحك وبيحسسك بالأمان وإحنا قريبين؟", "بعدها: حضن وكلام ولا هدوء ونوم؟", "في حاجة نفسك نجربها مع الوقت وبتتكسف تقولها؟", "في حاجة متأكد إنك مش هتحبها؟", "تحب نتكلم وإحنا قريبين ولا الكلام بعدين؟", "أعرف إزاي إن حاجة عجبتك؟", "وأعرف إزاي إن حاجة مش عاجباك من غير ما أتضايق؟", "كل واحد يقول حاجة واحدة نفسه فيها، وحاجة واحدة مش عايزها."]}, {"t": "الحدود والثقة", "q": ["إيه الحدود اللي مهم أعرفها من الأول؟", "إيه اللي يحسسك إنك تقدر تقول «لأ» براحتك؟", "لو جربنا حاجة ومعجبتش حد فينا، نتعامل إزاي؟", "الخصوصية: إيه اللي ميتحكيش لأي حد مهما كان؟", "رأيك إيه في إن الحدود ممكن تتغير مع الوقت؟", "إيه اللي ممكن يكسر الثقة عندك في الناحية دي؟", "وإيه اللي بيقويها؟", "لو حد فينا اتضايق من حاجة، نتكلم على طول ولا بعدين؟", "نتأكد إزاي إن الاتنين مرتاحين في كل خطوة؟", "نتفق على قاعدة: أي «لأ» بتتحترم من غير زعل ولا أسئلة."]}];
+const BS4=[{"t": "نحافظ على الشغف", "q": ["إيه اللي ممكن يخلي القرب روتين ممل، ونتجنبه إزاي؟", "أفكار تجدد الجو بيننا من وقت للتاني؟", "التجديد مهم بالنسبة لك قد إيه؟", "ليلة كل فترة تبقى لينا إحنا بس؟", "إزاي الضحك والهزار يفضلوا جزء من القرب؟", "مفاجأة رومانسية تفرحك بعد سنين جواز؟", "سفرية لينا لوحدنا كل سنة؟", "إيه اللي يقربنا لما ننشغل في الشغل والبيت؟", "إزاي نفضل حبايب، مش بس شركاء بيت؟", "نتفق على عادة واحدة تحافظ على الشغف بيننا."]}, {"t": "لما الرغبة تختلف", "q": ["لو رغبة حد فينا أكتر من التاني، نتعامل إزاي؟", "إزاي الرفض ميتحسش إنه رفض للشخص نفسه؟", "إيه اللي يقربنا لما حد فينا مش في المود؟", "التعب، والحمل، والولاد: بيأثروا إزاي، ونستعد إزاي؟", "لو حصلت مشكلة صحية أثرت على القرب، نعمل إيه؟", "نروح لدكتور أو مختص إمتى لو احتجنا؟", "نتكلم إزاي لو حد فينا حاسس إنه مهمل؟", "إيه اللي يحسسك إنك متقدّر حتى في الفترات الصعبة؟", "الصبر في الناحية دي مهم بالنسبة لك قد إيه؟", "نتفق على طريقة نقول بيها لبعض لو حاجة وحشتنا."]}, {"t": "مراجعة بيننا", "q": ["تحب نقعد نتكلم عن الناحية دي بصراحة كل قد إيه؟", "نقول ملاحظة إزاي من غير ما التاني يتجرح؟", "إيه اللي اتغير فيك من ساعة ما بدأنا نتكلم في القسم دا؟", "حاجة اتعلمتها عني من القسم دا؟", "إيه اللي محتاجين نتكلم فيه أكتر قبل الجواز؟", "إيه أكتر حاجة طمنتك من كلامنا هنا؟", "حاجة لسه قلقان منها؟", "إيه اللي نفسك أفتكره عنك دايماً في الناحية دي؟", "نقيّم راحتنا في الكلام هنا من 1 لـ 10.", "نكتب وعد لبعض نفتكره بعد الجواز."]}];
 const BS2=[{"t": "توقعاتنا", "q": ["لما تتخيل أول أيام جوازنا، إيه أول حاجة بتيجي في بالك؟", "متوقع إيه من نفسك في الناحية الخاصة بعد الجواز؟", "ومتوقع إيه مني؟", "حاجة سمعتها من الناس عن الجواز وقلقتك؟", "وحاجة سمعتها وطمنتك؟", "تحب نمشي بالراحة وخطوة خطوة، ولا الأمور تمشي طبيعي؟", "إيه اللي يخلي التجربة دي حلوة بالنسبة لك؟", "إيه أكتر حاجة عايزنا نتجنبها؟", "لو حاجة مجتش زي ما كنا متوقعين، هنتعامل إزاي؟", "نتفق على وعد واحد لبعض في الموضوع دا."]}, {"t": "مخاوف وكسوف", "q": ["إيه أكتر حاجة بتكسفك في الموضوع دا؟", "خوف عندك في الناحية دي محدش يعرفه؟", "إيه اللي ممكن يوترك أول فترة؟", "تحب أطمنك إزاي لو حسيت إنك متوتر؟", "حاجة في جسمك أو شكلك بتقلقك ومحتاج أعرفها؟", "لو حد فينا اتكسف يقول حاجة، نعمل إيه؟", "إيه اللي يحسسك بأمان كامل معايا؟", "في حاجة من اللي اتربيت عليه مخلياك قلقان؟", "إزاي نخلي الضحك والهزار جزء من القرب بيننا؟", "نتفق: محدش يحكم على التاني، وكل حاجة تتقال بهدوء."]}, {"t": "معلومات وصحة", "q": ["حاسس إنك عارف كفاية عن الجانب دا، ولا محتاج تعرف أكتر؟", "كنت بتعرف منين؟ وواثق في المصادر دي؟", "تحب نقرا كتاب أو نسمع من دكتور قبل الجواز؟", "الكشف الطبي قبل الجواز: رأيك فيه إيه؟", "في حاجة صحية مهم نتكلم فيها قبل الجواز؟", "تنظيم الأسرة: رأيك إيه، وإمتى نتكلم فيه بجد؟", "لو حصل أي ألم أو مشكلة، نستنى ولا نسأل دكتور على طول؟", "إيه اللي يخليك مرتاح تسأل دكتور في الموضوع دا؟", "لو احتجنا نصيحة، نسأل مين: دكتور، ولا حد كبير نثق فيه؟", "نختار مصدر واحد موثوق نتعلم منه سوا."]}, {"t": "لغة القرب", "q": ["إيه اللي بيحسسك إنك مرغوب ومحبوب؟", "كلام ولا أفعال: إيه اللي بيوصلك أكتر؟", "تحب أعرف إزاي إنك عايز قرب، من غير كلام كتير؟", "وأعرف إزاي إنك مش في المود، من غير ما حد يزعل؟", "الوقت والمكان والجو: إيه اللي بيفرق معاك؟", "الريحة، ولا الهدوء، ولا النور: أنهي أهم حاجة عندك؟", "نتكلم إزاي بعدين عن اللي عجبنا واللي لأ من غير كسوف؟", "إيه اللي ممكن يبعدنا عن بعض في الناحية دي بعد سنين، ونمنعه إزاي؟", "الصراحة في الناحية دي مهمة بالنسبة لك قد إيه من 1 لـ 10؟", "نتفق على طريقة نتكلم بيها في الناحية دي كل فترة."]}];
 const WHO=["بيتأخر أكتر", "بينام أكتر", "بيصالح الأول", "أكيل أكتر", "بيصرف أكتر", "بيتعصب أسرع", "بيعيط في الأفلام", "بينسى المواعيد", "بيحب الصور أكتر", "أشطر في الطبخ", "هيغير أكتر", "بيتكلم أكتر", "أرومانسي", "هيدلّع الولاد أكتر", "بيحب السفر أكتر", "أنضف", "أشطر في الفلوس", "بيقلق أكتر", "اجتماعي أكتر", "عنيد أكتر", "بيحب المفاجآت أكتر", "هيصحى بدري", "بيضحك على أي حاجة", "ماسك الموبايل أكتر", "أصبر", "هيكسب في الخناقة", "بيحب الحلويات أكتر", "بينام في أي حتة", "بيتوه في الطرق", "بيحب يرتب البيت", "هيفتكر الذكرى السنوية", "بيقول آسف أسرع", "بيحب الشتا أكتر", "دمه أخف", "بيتحمس بسرعة", "بيخاف من الحشرات أكتر", "هيبقى أحن على أهل التاني", "بيحب الهدايا أكتر", "بيحكي أكتر", "هيعيط في الفرح"];
 const QUIZ=[["أكتر وقت في اليوم بحبه؟", ["الصبح بدري", "الضهر", "المغرب", "بالليل متأخر"]], ["لو عندي يوم إجازة هعمل إيه؟", ["أنام", "أخرج مع صحابي", "أقعد أتفرج على حاجة", "أعمل حاجة مفيدة"]], ["أكتر حاجة بتعصبني؟", ["التأخير", "الكذب", "الدوشة", "التجاهل"]], ["مشروبي المفضل؟", ["شاي", "قهوة", "عصير", "حاجة ساقعة"]], ["لما أزعل بعمل إيه؟", ["أسكت", "أتكلم على طول", "أنام", "أخرج"]], ["أحسن هدية ليا؟", ["ورد وكلام حلو", "حاجة مفيدة", "خروجة أو تجربة", "حاجة معمولة بإيد"]], ["أكتر حاجة بخاف منها؟", ["المرتفعات", "الضلمة", "الحشرات", "الوحدة"]], ["نوع الأفلام اللي بحبه؟", ["كوميدي", "أكشن", "رومانسي", "رعب أو إثارة"]], ["أكلة مقدرش أقاومها؟", ["محشي", "مشويات", "بيتزا", "حلويات"]], ["الفصل اللي بحبه؟", ["الصيف", "الشتا", "الربيع", "الخريف"]], ["بحب الخروج في:", ["مكان هادي", "مكان فيه ناس", "طبيعة", "مول"]], ["لو كسبت فلوس كتير فجأة؟", ["أسافر", "أشتري بيت", "أستثمرها", "أساعد أهلي"]], ["أكتر حاجة بتفرّحني؟", ["كلمة حلوة", "هدية", "وقت سوا", "إنجاز في الشغل"]], ["عادتي قبل النوم؟", ["الموبايل", "قراية", "أتكلم مع حد", "أنام على طول"]], ["لون بحبه؟", ["غامق", "فاتح", "مبهج", "أزرق أو أخضر"]], ["بعد يوم طويل أكتر حاجة بتريحني؟", ["أكل حلو", "نوم", "دش", "كلام مع حد بحبه"]], ["بحب أسافر:", ["بحر", "جبل أو صحرا", "مدينة فيها تاريخ", "برا مصر"]], ["الناس بتوصفني إني:", ["طيب", "دمي خفيف", "عصبي", "هادي"]], ["في المطعم بطلب:", ["نفس الحاجة كل مرة", "حاجة جديدة", "زي اللي معايا", "بحتار جداً"]], ["وأنا تعبان محتاج:", ["حد جنبي", "أفضل لوحدي", "أكل", "دكتور على طول"]], ["بنام:", ["بدري", "متأخر", "على حسب", "بصعوبة"]], ["رياضة بحبها؟", ["مشي", "جيم", "كورة", "ولا حاجة"]], ["لما أتضايق من حد:", ["أواجهه", "أسكت", "أحكي لحد", "أبعد"]], ["بحب أقضي العيد:", ["مع العيلة", "خروجات", "نوم وراحة", "سفر"]], ["أكتر حاجة بصرف عليها؟", ["أكل", "لبس", "خروجات", "حاجات تكنولوجيا"]]];
 const BDWL=["رسالة حب الصبح ولا قبل النوم؟", "حضن طويل ولا مسكة إيد طول اليوم؟", "عشا على ضوء شموع ولا قعدة على الكنبة بفيلم؟", "كلام حلو ولا مفاجأة؟", "هدوء ولا أغاني في الخلفية؟", "نور خافت ولا ضلمة؟", "أنت اللي تبادر ولا أنا؟", "رومانسية متخططة ولا عفوية؟", "ورد ولا هدية صغيرة؟", "سهرة في البيت ولا خروجة؟", "كلام كتير ولا نظرات؟", "مساج للضهر ولا لعب في الشعر؟", "فطار في السرير ولا خروجة فطار؟", "قعدة في البلكونة بالليل ولا تمشية؟", "هزار وضحك ولا جو هادي؟", "ريحة برفان ولا ريحة طبيعية؟", "لبس مريح ولا متشيك في البيت؟", "قرب كل يوم شوية ولا وقت طويل مرة؟", "تقول اللي نفسك فيه ولا تلمّح؟", "بوسة على الجبين ولا على الإيد؟"];
 const DWL=M.flatMap(md=>md.ss.flatMap(s=>s.q)).filter(q=>/ ولا /.test(q)&&q.length<70);
 const NAMES=["يوسف","نسمة"];
+const LVLS={2:{t:"توقعات وتجهيز للجواز",d:"التوقعات، والمخاوف، والمعلومات والصحة، ولغة القرب."},3:{t:"الرغبة والتفضيلات",d:"الرغبة، والتفضيلات والراحة، والحدود والثقة."},4:{t:"الشغف مع السنين",d:"نحافظ على الشغف، ولما الرغبة تختلف، ومراجعة بيننا."}};
+const lvSet=l=>l===2?BS2:l===3?BS3:l===4?BS4:BS;
+const bpre=l=>(l&&l>1)?l+"-":"";
+const WT={film:"فيلم",series:"مسلسل",anime:"أنمي"},WS=["عايزين نشوفه","بنتفرج عليه","شفناه"];
 const GAMES={
   dwl:{t:"ده ولا ده لايف",d:"كل واحد يختار في السر، وبعدين تشوفوا اتفقتوا ولا لأ",c:"#e8664f",n:()=>DWL.length,q:i=>{const s=DWL[i].replace(/؟$/,"").split(" ولا ");return{t:"ده ولا ده؟",o:[s[0],s.slice(1).join(" ولا ")]}}},
   who:{t:"مين فينا؟",d:"مين فينا أكتر واحد…؟ كل واحد يختار في السر",c:"#b5175e",n:()=>WHO.length,q:i=>({t:"مين فينا "+WHO[i]+"؟",o:NAMES})},
@@ -255,7 +282,7 @@ let state={v:"home",m:0,s:0,i:0};
 let cards={},extras=[],done={},live=null,sb=null,ch=null,online=false,peers=[];
 let ROOM=(location.hash.slice(1)||LS.get("q_room")||"").trim(),ME=LS.get("q_me")||"";
 let together=LS.get("q_together")!=="0";
-let G={},BG={},bagree2={},bprev2=false,bprev=false,BROOM="",bcards={},bagree={},binit=false,bLoaded=false,chB=null,pinPending="";
+let O={},wf="all",mOpen="",mPlain={},G={},BG={},bagN={2:{},3:{},4:{}},bprevN={},bprev=false,BROOM="",bcards={},bagree={},binit=false,bLoaded=false,chB=null,pinPending="";
 $("together").checked=together;
 
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2000)};
@@ -277,12 +304,14 @@ function apply(key,value){
   const p=key.indexOf(":"),k=p<0?key:key.slice(0,p),id=key.slice(p+1);
   if(key==="live"){live=value;return}
   if(/^(g|ga|gs|xo)(:|$)/.test(key)){G[key]=value;return}
+  if(/^(wl|wr|msg|mo):/.test(key)){O[key]=value;return}
   if(k==="card")cards[id]=value;
   else if(k==="extra"){extras=extras.filter(x=>x.id!==id);extras.push({id,...value})}
   else if(k==="done")done[id]=value;
 }
 function unapply(key){
   if(/^(g|ga|gs|xo)(:|$)/.test(key)){delete G[key];return}
+  if(/^(wl|wr|msg|mo):/.test(key)){delete O[key];return}
   const p=key.indexOf(":"),k=key.slice(0,p),id=key.slice(p+1);
   if(k==="card")delete cards[id];else if(k==="extra")extras=extras.filter(x=>x.id!==id);else if(k==="done")delete done[id];
 }
@@ -301,7 +330,7 @@ async function del(key){
 async function load(){
   const {data,error}=await sb.rpc("q_get",{p_room:ROOM});
   if(error){setSync("مش قادر يوصل للبيانات");return}
-  cards={};extras=[];done={};live=null;G={};
+  cards={};extras=[];done={};live=null;G={};O={};
   (data||[]).forEach(r=>apply(r.key,r.value));
   if(together&&live&&live.v)Object.assign(state,{v:live.v,m:live.m,s:live.s,i:live.i,g:live.g,l:live.l});
   safeRender();
@@ -310,7 +339,7 @@ function go(p,remote){
   Object.assign(state,p);render();
   if(!remote&&together&&!previewing())put("live",{v:state.v,m:state.m,s:state.s,i:state.i,g:state.g,l:state.l,by:ME,at:Date.now()});
 }
-const noteFocused=()=>document.activeElement&&document.activeElement.id==="note";
+const noteFocused=()=>{const a=document.activeElement;return !!a&&app.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)};
 const safeRender=()=>{if(!noteFocused()&&!$("dlg").open)render()};
 
 function setSync(t,on){$("sync").textContent=t;$("pill").classList.toggle("on",!!on)}
@@ -349,7 +378,7 @@ async function deriveB(pin){
 function bApply(key,value){
   if(key==="init")binit=true;
   else if(key.startsWith("agree:"))bagree[key.slice(6)]=value;
-  else if(key.startsWith("agree2:"))bagree2[key.slice(7)]=value;
+  else if(/^agree[234]:/.test(key))bagN[+key[5]][key.slice(7)]=value;
   else if(/^(g|ga|gs)(:|$)/.test(key))BG[key]=value;
   else if(key.startsWith("bcard:"))bcards[key.slice(6)]=value;
 }
@@ -364,7 +393,7 @@ async function bload(){
   if(!sb||!BROOM)return;
   const {data,error}=await sb.rpc("q_get",{p_room:BROOM});
   if(error)return;
-  bcards={};bagree={};bagree2={};BG={};binit=false;(data||[]).forEach(r=>bApply(r.key,r.value));bLoaded=true;
+  bcards={};bagree={};bagN={2:{},3:{},4:{}};BG={};binit=false;(data||[]).forEach(r=>bApply(r.key,r.value));bLoaded=true;
   if(!binit){BROOM="";LS.set("q_broom_"+ROOM,"");}
   safeRender();
 }
@@ -375,14 +404,16 @@ function bconnect(){
      .subscribe(st=>{if(st==="SUBSCRIBED")bload()});
 }
 function block(){
-  bprev=false;bprev2=false;BROOM="";bcards={};bagree={};binit=false;bLoaded=false;LS.set("q_broom_"+ROOM,"");
+  bprev=false;bprevN={};BROOM="";bcards={};bagree={};binit=false;bLoaded=false;LS.set("q_broom_"+ROOM,"");
   if(chB){sb&&sb.removeChannel(chB);chB=null}
 }
 const bothAgreed=()=>bagree["يوسف"]&&bagree["نسمة"];
-const both2=()=>bagree2["يوسف"]&&bagree2["نسمة"];
+const bothN=n=>bagN[n]["يوسف"]&&bagN[n]["نسمة"];
+const lvOpen=n=>n===1?!!bothAgreed():(bothN(n)&&lvOpen(n-1));
+const canSee=n=>n===1?!!(bothAgreed()||bprev):((bothN(n)||(bprevN[n]&&bagN[n][ME]))&&canSee(n-1));
 const bDone=id=>!!(bcards[id]&&bcards[id].done);
-const bCount=(L2,s)=>(L2?BS2:BS)[s].q.filter((_,i)=>bDone((L2?"2-":"")+s+"-"+i)).length;
-const previewing=()=>/^b/.test(state.v)&&((bprev&&!bothAgreed())||(bprev2&&state.l===2&&!both2()));
+const bCount=(l,s)=>lvSet(l)[s].q.filter((_,i)=>bDone(bpre(l)+s+"-"+i)).length;
+const previewing=()=>/^b/.test(state.v)&&((bprev&&!bothAgreed())||(state.v==="bplay"&&(state.l||1)>1&&!lvOpen(state.l)));
 
 /* ---------- محرك الألعاب: كل واحد يجاوب في السر، والإجابات تظهر لما الاتنين يجاوبوا ---------- */
 const gStore=gid=>GAMES[gid].bayn?{m:BG,put:bput}:{m:G,put:put};
@@ -428,6 +459,15 @@ function xoMove(k){const st=xoState();if(st.w||st.t!==ME||st.b[k]!=="-")return;c
   let w=null;for(const l of XW)if(b[l[0]]!=="-"&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])w=ME;if(!w&&!b.includes("-"))w="تعادل";
   const s={...st.s};if(w&&w!=="تعادل")s[w]=(s[w]||0)+1;put("xo",{b:b.join(""),t:ME==="يوسف"?"نسمة":"يوسف",w,s,at:Date.now()})}
 
+/* ---------- رسايل بالرقم السري: الرسالة بتتشفر على الموبايل، ومحدش يقراها من غير الرقم ---------- */
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function mKey(code,salt){const enc=new TextEncoder(),k=await crypto.subtle.importKey("raw",enc.encode(code),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function encMsg(text,code){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await mKey(code,salt),new TextEncoder().encode(text));return{ct:b64(ct),iv:b64(iv),salt:b64(salt)}}
+async function decMsg(m,code){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.iv)},await mKey(code,unb64(m.salt)),unb64(m.ct));return new TextDecoder().decode(pt)}
+const fmtD=t=>{try{return new Date(t).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}catch(e){return""}};
+
 /* ---------- العرض ---------- */
 function render(){
   const v=state.v;
@@ -436,7 +476,7 @@ function render(){
     const CATS=[
       {k:"qhome",t:"قعدات",d:`${nS} قعدة نتكلم فيها · خلصنا ${all}`,c:"#e0217a",big:1},
       {k:"games",t:"ألعاب سوا",d:"ده ولا ده لايف، مين فينا، تعرفني قد إيه، XO",c:"#e8664f"},
-      {k:"ours",t:"حاجاتنا",d:"مود النهارده، برطمان الرسايل، لستة الفرح",c:"#b9763a",soon:1},
+      {k:"ours",t:"حاجاتنا",d:"قايمة المشاهدة، رسايل بالرقم السري، وأكتر",c:"#b9763a"},
       {k:"bhome",t:"بيننا",d:"الكلام الخاص · بالرقم السري",c:"#4a2c2a"},
       {k:"mem",t:"ذكرياتنا",d:"تواريخنا المهمة",c:"#a05a7a",soon:1}];
     app.innerHTML=`<div class="cats">${CATS.map(x=>`<button class="cat${x.big?" big":""}" data-cat="${x.k}"${x.soon?' data-soon="1"':""} style="background:${x.c}"><div><h3>${x.t}</h3><small>${x.d}</small></div>${x.soon?'<span class="soon">قريب</span>':""}</button>`).join("")}</div>
@@ -484,27 +524,67 @@ function render(){
       <button class="alt" id="block">اقفل القسم على الموبايل دا</button></div>`;
     }else{
       app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>بيننا</h2></div>
-      ${bothAgreed()?"":`<p class="empty" style="padding:0 0 12px">معاينة لوحدك: ${other} مش ${other==="نسمة"?"شايفة":"شايف"} اللي بتعمله، والقسم هيتفتح للاتنين لما ${other==="نسمة"?"توافق":"يوافق"}.</p>`}<div class="lvl"><h3>المستوى 1 · قرب وحنية</h3><div class="list">${BS.map((b,s)=>`<button class="ses" data-bses="${s}"><b>${b.t}</b><span>${bCount(false,s)} من ${b.q.length} خلصوا</span></button>`).join("")}</div></div>
+      ${bothAgreed()?"":`<p class="empty" style="padding:0 0 12px">معاينة لوحدك: ${other} مش ${other==="نسمة"?"شايفة":"شايف"} اللي بتعمله، والقسم هيتفتح للاتنين لما ${other==="نسمة"?"توافق":"يوافق"}.</p>`}<div class="lvl"><h3>المستوى 1 · قرب وحنية</h3><div class="list">${BS.map((b,s)=>`<button class="ses" data-bses="${s}"><b>${b.t}</b><span>${bCount(1,s)} من ${b.q.length} خلصوا</span></button>`).join("")}</div></div>
       <div class="lvl"><h3>لعبة</h3><div class="list"><button class="ses" id="bgame"><b>ده ولا ده رومانسي</b><span>${BDWL.length} سؤال</span></button></div></div>
-      ${(both2()||(bprev2&&bagree2[ME]))?`<div class="lvl"><h3>المستوى 2 · توقعات وتجهيز للجواز</h3>${both2()?"":`<p class="empty" style="padding:0 0 8px">معاينة لوحدك للمستوى 2.</p>`}<div class="list">${BS2.map((b,s)=>`<button class="ses" data-bses2="${s}"><b>${b.t}</b><span>${bCount(true,s)} من ${b.q.length} خلصوا</span></button>`).join("")}</div></div>`:
-      `<div class="lvl"><h3>المستوى 2 · توقعات وتجهيز للجواز</h3><p class="empty" style="padding:0 0 8px">بيتفتح لما الاتنين يكونوا جاهزين: كلام عن التوقعات، والمخاوف، والمعلومات والصحة، ولغة القرب.</p>
-        <div class="who2"><span>يوسف ${bagree2["يوسف"]?"✓ جاهز":"· لسه"}</span><span>نسمة ${bagree2["نسمة"]?"✓ جاهزة":"· لسه"}</span></div>
-        <div class="list" style="margin-top:10px">${bagree2[ME]?`<button class="ses" id="bprev2"><b>اتفرج على المستوى 2 لوحدي</b><span>معاينة</span></button>`:`<button class="ses" id="bagree2"><b>أنا جاهز نفتح المستوى 2</b><span>موافقة</span></button>`}</div></div>`}
-      <div class="lvl off"><h3>المستوى 3</h3><p class="empty" style="padding:6px 0">مقفول. هنطوره بعدين.</p></div>
+      ${[2,3,4].map(n=>{const L=LVLS[n],head=`<h3>المستوى ${n} · ${L.t}</h3>`;
+        if(!canSee(n-1))return `<div class="lvl off">${head}<p class="empty" style="padding:6px 0">مقفول لحد ما المستوى ${n-1} يتفتح.</p></div>`;
+        if(canSee(n))return `<div class="lvl">${head}${lvOpen(n)?"":`<p class="empty" style="padding:0 0 8px">معاينة لوحدك للمستوى ${n}.</p>`}<div class="list">${lvSet(n).map((b,s)=>`<button class="ses" data-blv="${n}" data-bs="${s}"><b>${b.t}</b><span>${bCount(n,s)} من ${b.q.length} خلصوا</span></button>`).join("")}</div></div>`;
+        return `<div class="lvl">${head}<p class="empty" style="padding:0 0 8px">بيتفتح لما الاتنين يكونوا جاهزين: ${L.d}</p>
+          <div class="who2"><span>يوسف ${bagN[n]["يوسف"]?"✓ جاهز":"· لسه"}</span><span>نسمة ${bagN[n]["نسمة"]?"✓ جاهزة":"· لسه"}</span></div>
+          <div class="list" style="margin-top:10px">${bagN[n][ME]?`<button class="ses" data-bprev="${n}"><b>اتفرج على المستوى ${n} لوحدي</b><span>معاينة</span></button>`:`<button class="ses" data-bagree="${n}"><b>أنا جاهز نفتح المستوى ${n}</b><span>موافقة</span></button>`}</div></div>`}).join("")}
       <button class="finish" id="block" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">اقفل القسم على الموبايل دا</button>`;
     }
   }else if(v==="bplay"){
     if(!bothAgreed()&&!bprev){state.v="bhome";return render()}
-    const L2=state.l===2;if(L2&&!both2()&&!(bprev2&&bagree2[ME])){state.v="bhome";return render()}
-    const SET=L2?BS2:BS,b=SET[state.s]||SET[0],Q=b.q;if(state.i>=Q.length)state.i=Q.length-1;
-    const id=(L2?"2-":"")+state.s+"-"+state.i,cm=bcards[id]||{};
+    const LV=state.l||1;if(!canSee(LV)){state.v="bhome";return render()}
+    const SET=lvSet(LV),b=SET[state.s]||SET[0],Q=b.q;if(state.i>=Q.length)state.i=Q.length-1;
+    const id=bpre(LV)+state.s+"-"+state.i,cm=bcards[id]||{};
     app.innerHTML=`<div class="top"><button class="back" data-go="bhome">رجوع</button><h2>${b.t}</h2></div>
     <div class="stage" style="background:${BCOL}">
-      <div class="dots">${Q.map((_,i)=>{const k=(L2?"2-":"")+state.s+"-"+i;return `<button data-i="${i}" class="${i===state.i?"now":""}${bDone(k)?" ok":""}" aria-label="كارت ${i+1}"></button>`}).join("")}</div>
-      <div class="qcard"><div class="chiprow"><span class="chip l3">المستوى ${L2?2:1} · ${state.i+1}/${Q.length}</span><button class="cdone${bDone(id)?" on":""}" id="bdone">${bDone(id)?"خلصناه ✓":"علّم إنه خلص"}</button></div><div class="qtext" id="qt"></div><textarea id="note" placeholder="ملاحظة بيننا (محفوظة بالرقم السري)…"></textarea></div>
+      <div class="dots">${Q.map((_,i)=>{const k=bpre(LV)+state.s+"-"+i;return `<button data-i="${i}" class="${i===state.i?"now":""}${bDone(k)?" ok":""}" aria-label="كارت ${i+1}"></button>`}).join("")}</div>
+      <div class="qcard"><div class="chiprow"><span class="chip l3">المستوى ${LV} · ${state.i+1}/${Q.length}</span><button class="cdone${bDone(id)?" on":""}" id="bdone">${bDone(id)?"خلصناه ✓":"علّم إنه خلص"}</button></div><div class="qtext" id="qt"></div><textarea id="note" placeholder="ملاحظة بيننا (محفوظة بالرقم السري)…"></textarea></div>
       <div class="nav"><button id="prev" ${state.i<=0?"disabled":""}>السابق</button><button class="next" id="next">${state.i>=Q.length-1?"آخر كارت":"التالي"}</button></div>
     </div>`;
     $("qt").textContent=Q[state.i];$("note").value=cm.note||"";
+  }else if(v==="ours"){
+    const unread=Object.entries(O).filter(([k,m])=>k.startsWith("msg:")&&m&&m.to===ME&&!O["mo:"+k.slice(4)]).length;
+    const nW=Object.keys(O).filter(k=>k.startsWith("wl:")).length;
+    const T=[{k:"watch",t:"قايمة المشاهدة",d:`أفلام، مسلسلات، أنمي · ${nW} في القايمة`,c:"#e0217a"},{k:"msgs",t:"رسايل بالرقم السري",d:unread?`عندك ${unread} رسالة جديدة`:"سيب رسالة متتفتحش غير بالرقم",c:"#9c2a5c"},
+      {t:"مود النهارده",d:"",c:"#b9763a",soon:1},{t:"برطمان الرسايل",d:"",c:"#d9577f",soon:1},{t:"لستة الفرح والشقة",d:"",c:"#6f4e37",soon:1},{t:"عجلة القرار",d:"",c:"#a05a7a",soon:1}];
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>حاجاتنا</h2></div>
+    <div class="cats">${T.map(x=>`<button class="cat" ${x.soon?'data-cat="x" data-soon="1"':`data-cat="${x.k}"`} style="background:${x.c}"><div><h3>${x.t}</h3><small>${x.d}</small></div>${x.soon?'<span class="soon">قريب</span>':""}</button>`).join("")}</div>`;
+  }else if(v==="watch"){
+    const items=Object.entries(O).filter(([k])=>k.startsWith("wl:")).map(([k,x])=>({id:k.slice(3),...x})).filter(x=>wf==="all"||x.type===wf||(wf==="seen"&&x.st===2)).sort((a,b)=>(a.st-b.st)||(b.at-a.at));
+    const rt=(id,n)=>(O["wr:"+id+":"+n]||{}).r||0;
+    app.innerHTML=`<div class="top"><button class="back" data-go="ours">رجوع</button><h2>قايمة المشاهدة</h2></div>
+    <div class="box"><input id="wlt" placeholder="اسم الفيلم أو المسلسل أو الأنمي" autocomplete="off"><div class="row3"><button data-wadd="film">ضيف فيلم</button><button data-wadd="series">ضيف مسلسل</button><button data-wadd="anime">ضيف أنمي</button></div></div>
+    <div class="chips">${[["all","الكل"],["film","أفلام"],["series","مسلسلات"],["anime","أنمي"],["seen","شفناه"]].map(([k,t])=>`<button data-wf="${k}" class="${wf===k?"on":""}">${t}</button>`).join("")}<button id="wrand">اختارلنا حاجة نشوفها</button></div>
+    <div class="list">${items.length?items.map(x=>`<div class="wi"><div class="hd"><div><b data-wt="${x.id}"></b><br><small>${WT[x.type]||""} · ضافه ${x.by==="نسمة"?"نسمة":"يوسف"}</small></div><button class="x" data-wdel="${x.id}" aria-label="شيله من القايمة">✕</button></div>
+      <div><button class="st s${x.st||0}" data-wst="${x.id}">${WS[x.st||0]}</button></div>
+      ${x.st===2?NAMES.map(n=>`<div class="stars"><span>${n}</span>${[1,2,3,4,5].map(s=>`<button ${n===ME?`data-wr="${x.id}|${s}"`:"disabled"} class="${rt(x.id,n)>=s?"on":""}" aria-label="${s} من 5">♥</button>`).join("")}</div>`).join(""):""}</div>`).join(""):`<p class="empty">القايمة فاضية. ضيفوا أول حاجة نفسكم تشوفوها.</p>`}</div>`;
+    app.querySelectorAll("[data-wt]").forEach(e=>{const x=O["wl:"+e.dataset.wt];e.textContent=x?x.t:""});
+  }else if(v==="msgs"){
+    const other=ME==="يوسف"?"نسمة":"يوسف";
+    const all=Object.entries(O).filter(([k,m])=>k.startsWith("msg:")&&m).map(([k,m])=>({id:k.slice(4),...m})).sort((a,b)=>b.at-a.at);
+    const inbox=all.filter(m=>m.to===ME),sent=all.filter(m=>m.from===ME);
+    const item=(m,mine)=>{const opened=!!O["mo:"+m.id],open=mOpen===m.id,plain=mPlain[m.id];
+      return `<div class="mi"><div class="hd" style="display:flex;justify-content:space-between;gap:8px"><b>${mine?"ليك يا "+other:"من "+m.from}</b><small>${fmtD(m.at)}${mine?(opened?" · اتفتحت ✓":" · لسه متفتحتش"):(opened?" · فتحتها":" · جديدة")}</small></div>
+      ${m.hint?`<small data-mh="${m.id}"></small>`:""}
+      ${plain!=null?`<div class="out" data-mo="${m.id}"></div><button class="alt" data-mclose="${m.id}" style="background:var(--bg)">اقفلها</button>`:
+        open?`<input id="mc" type="password" inputmode="numeric" autocomplete="off" placeholder="الرقم"><button class="go" data-mtry="${m.id}">افتح</button>`:
+        `<button class="go" data-mopen="${m.id}">${mine?"افتحها تشوفها":"افتح الرسالة"}</button>`}
+      ${mine?`<button data-mdel="${m.id}" style="background:transparent;color:var(--soft);min-height:36px">امسح الرسالة</button>`:""}</div>`};
+    app.innerHTML=`<div class="top"><button class="back" data-go="ours">رجوع</button><h2>رسايل بالرقم السري</h2></div>
+    <div class="box"><b>رسالة جديدة لـ${other}</b><textarea id="mtext" placeholder="اكتب رسالتك…"></textarea>
+      <input id="mcode" type="password" inputmode="numeric" autocomplete="off" placeholder="رقم سري للرسالة (4 أرقام أو أكتر)">
+      <input id="mhint" placeholder="تلميح للرقم (اختياري)، زي: تاريخ خطوبتنا" autocomplete="off">
+      <button class="go" id="msend">اقفلها وابعتها</button>
+      <small style="color:var(--soft)">الرسالة بتتقفل على موبايلك قبل ما تتحفظ، ومحدش يقدر يقراها من غير الرقم، ولا أنا. لو الرقم اتنسى، الرسالة مش هتتفتح.</small></div>
+    <div class="subh">جايالك</div><div class="list">${inbox.length?inbox.map(m=>item(m,false)).join(""):`<p class="empty">مفيش رسايل لسه.</p>`}</div>
+    <div class="subh">بعتها</div><div class="list">${sent.length?sent.map(m=>item(m,true)).join(""):`<p class="empty">مبعتش رسايل لسه.</p>`}</div>`;
+    app.querySelectorAll("[data-mh]").forEach(e=>{const m=O["msg:"+e.dataset.mh];e.textContent="تلميح: "+(m&&m.hint||"")});
+    app.querySelectorAll("[data-mo]").forEach(e=>e.textContent=mPlain[e.dataset.mo]||"");
+    if($("mc"))$("mc").focus();
   }else if(v==="games"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>ألعاب سوا</h2></div>
     <div class="cats">${["dwl","who","quiz","xo"].map(k=>`<button class="cat" data-game="${k}" style="background:${GAMES[k].c}"><div><h3>${GAMES[k].t}</h3><small>${GAMES[k].d}</small></div></button>`).join("")}</div>
@@ -534,17 +614,37 @@ $("dlgNo").onclick=()=>$("dlg").close();
 
 let noteT;
 app.addEventListener("input",e=>{if(e.target.id!=="note")return;
-  if(state.v==="bplay"){const id=(state.l===2?"2-":"")+state.s+"-"+state.i,val=e.target.value;clearTimeout(noteT);noteT=setTimeout(()=>bput("bcard:"+id,{...(bcards[id]||{}),note:val}),700);return}
+  if(state.v==="bplay"){const id=bpre(state.l)+state.s+"-"+state.i,val=e.target.value;clearTimeout(noteT);noteT=setTimeout(()=>bput("bcard:"+id,{...(bcards[id]||{}),note:val}),700);return}
   const c=deck(state.m,state.s)[state.i];if(!c)return;const id=c.id,val=e.target.value;clearTimeout(noteT);noteT=setTimeout(()=>put("card:"+id,{...(cards[id]||{}),note:val}),700)});
-app.addEventListener("focusout",e=>{if(e.target.id==="note")setTimeout(safeRender,800)});
+app.addEventListener("focusout",e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(safeRender,800)});
 
 const link=()=>location.origin+location.pathname+"#"+ROOM;
 app.addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;
-  const d=state.v==="play"?deck(state.m,state.s):state.v==="bplay"?((state.l===2?BS2:BS)[state.s]||BS[0]).q:[],c=state.v==="play"?d[state.i]:null;
+  const d=state.v==="play"?deck(state.m,state.s):state.v==="bplay"?(lvSet(state.l||1)[state.s]||BS[0]).q:[],c=state.v==="play"?d[state.i]:null;
   if(t.dataset.cat){if(t.dataset.soon)return toast("قريب، هنبنيه في المرحلة الجاية");return go({v:t.dataset.cat})}
   if(t.dataset.bses)return go({v:"bplay",l:1,s:+t.dataset.bses,i:0});
-  if(t.dataset.bses2)return go({v:"bplay",l:2,s:+t.dataset.bses2,i:0});
+  if(t.dataset.blv)return go({v:"bplay",l:+t.dataset.blv,s:+t.dataset.bs,i:0});
+  if(t.dataset.bagree){await bput("agree"+t.dataset.bagree+":"+ME,{at:Date.now()});return render()}
+  if(t.dataset.bprev){bprevN[+t.dataset.bprev]=true;return render()}
+  if(t.dataset.wadd){const v=($("wlt").value||"").trim();if(!v)return toast("اكتب الاسم الأول");const id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    await put("wl:"+id,{t:v.slice(0,120),type:t.dataset.wadd,st:0,by:ME,at:Date.now()});$("wlt").value="";$("wlt").blur();return render()}
+  if(t.dataset.wf){wf=t.dataset.wf;return render()}
+  if(t.dataset.wst){const k="wl:"+t.dataset.wst,x=O[k];if(x){await put(k,{...x,st:((x.st||0)+1)%3});render()}return}
+  if(t.dataset.wdel){const k="wl:"+t.dataset.wdel;if(O[k]){await del(k);NAMES.forEach(n=>{if(O["wr:"+t.dataset.wdel+":"+n])del("wr:"+t.dataset.wdel+":"+n)});render()}return}
+  if(t.dataset.wr){const [id,s]=t.dataset.wr.split("|");await put("wr:"+id+":"+ME,{r:+s,at:Date.now()});return render()}
+  if(t.id==="wrand"){const pool=Object.entries(O).filter(([k,x])=>k.startsWith("wl:")&&x&&!x.st&&(wf==="all"||wf==="seen"||x.type===wf));if(!pool.length)return toast("مفيش حاجة في «عايزين نشوفه»");
+    const x=pool[Math.floor(Math.random()*pool.length)][1];return toast("يلا نشوف: "+x.t)}
+  if(t.id==="msend"){const text=($("mtext").value||"").trim(),code=($("mcode").value||"").trim(),hint=($("mhint").value||"").trim();
+    if(!text)return toast("اكتب الرسالة الأول");if(!/^\d{4,12}$/.test(code))return toast("الرقم لازم يكون من 4 لـ 12 رقم");
+    t.disabled=true;const enc=await encMsg(text.slice(0,3000),code);const id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    await put("msg:"+id,{from:ME,to:ME==="يوسف"?"نسمة":"يوسف",...enc,hint:hint.slice(0,80),at:Date.now()});$("mtext").value="";$("mcode").value="";$("mhint").value="";document.activeElement&&document.activeElement.blur();
+    toast("اتقفلت واتبعتت. قول الرقم لـ"+(ME==="يوسف"?"نسمة":"يوسف"));return render()}
+  if(t.dataset.mopen){mOpen=t.dataset.mopen;return render()}
+  if(t.dataset.mtry){const id=t.dataset.mtry,m=O["msg:"+id],code=($("mc").value||"").trim();if(!m)return;
+    try{mPlain[id]=await decMsg(m,code);mOpen="";if(m.to===ME&&!O["mo:"+id])put("mo:"+id,{at:Date.now()});$("mc")&&$("mc").blur();render()}catch(err){toast("الرقم غلط")}return}
+  if(t.dataset.mclose){delete mPlain[t.dataset.mclose];return render()}
+  if(t.dataset.mdel){const id=t.dataset.mdel;await del("msg:"+id);if(O["mo:"+id])del("mo:"+id);delete mPlain[id];return render()}
   if(t.dataset.game)return go({v:"game",g:t.dataset.game});
   if(t.id==="bgame")return go({v:"bgame",g:"bdwl"});
   if(t.dataset.ans!=null){const gid=state.v==="bgame"?"bdwl":state.g,st=gState(gid);gStore(gid).put("ga:"+gid+":"+st.r+":"+ME,{a:+t.dataset.ans,at:Date.now()});return render()}
@@ -552,8 +652,7 @@ app.addEventListener("click",async e=>{
   if(t.id==="greset"){const gid=state.v==="bgame"?"bdwl":state.g;gStore(gid).put("gs:"+gid,{since:gState(gid).r||0,at:Date.now()});return render()}
   if(t.dataset.xo!=null){xoMove(+t.dataset.xo);return render()}
   if(t.id==="xonew"){const st=xoState();put("xo",{b:"---------",t:st.w&&st.w!=="تعادل"?(st.w==="يوسف"?"نسمة":"يوسف"):(st.t),w:null,s:st.s,at:Date.now()});return render()}
-  if(t.id==="bagree2"){await bput("agree2:"+ME,{at:Date.now()});return render()}
-  if(t.id==="bprev2"){bprev2=true;return render()}
+
   if(t.id==="pinGo"){const pin=($("pin").value||"").trim();if(!/^\d{6,12}$/.test(pin))return toast("الرقم لازم يكون من 6 لـ 12 رقم");
     if(!sb)return toast("مش متصل");t.disabled=true;const r=await deriveB(pin);const {data,error}=await sb.rpc("q_get",{p_room:r});t.disabled=false;
     if(error)return toast("مش قادر يوصل، جرب تاني");
@@ -561,7 +660,7 @@ app.addEventListener("click",async e=>{
     return}
   if(t.id==="pinNew"){BROOM=pinPending;pinPending="";LS.set("q_broom_"+ROOM,BROOM);await bput("init",{by:ME,at:Date.now()});bconnect();render();return toast("اتعمل الرقم السري. قوله لـ"+(ME==="يوسف"?"نسمة":"يوسف"))}
   if(t.id==="pinRetry"){pinPending="";return render()}
-  if(t.id==="bdone"){const id=(state.l===2?"2-":"")+state.s+"-"+state.i;bput("bcard:"+id,{...(bcards[id]||{}),done:!bDone(id)});return render()}
+  if(t.id==="bdone"){const id=bpre(state.l)+state.s+"-"+state.i;bput("bcard:"+id,{...(bcards[id]||{}),done:!bDone(id)});return render()}
   if(t.id==="bpreview"){bprev=true;return render()}
   if(t.id==="bagree"){await bput("agree:"+ME,{at:Date.now()});return render()}
   if(t.id==="block"){block();toast("اتقفل على الموبايل دا");return go({v:"home"})}
@@ -585,7 +684,7 @@ app.addEventListener("click",async e=>{
 addEventListener("keydown",e=>{if((state.v!=="play"&&state.v!=="bplay")||/TEXTAREA|INPUT/.test(document.activeElement.tagName)||$("dlg").open)return;if(e.key==="ArrowLeft")$("next")?.click();if(e.key==="ArrowRight")$("prev")?.click()});
 $("together").onchange=e=>{together=e.target.checked;LS.set("q_together",together?"1":"0");showStatus();if(together&&live)go({v:live.v,m:live.m,s:live.s,i:live.i,g:live.g,l:live.l},true);toast(together?"أي حد يقلب كارت، هيتقلب عند التاني":"دلوقتي كل واحد بيتنقل لوحده")};
 
-app.addEventListener("keydown",e=>{if(e.target.id==="pin"&&e.key==="Enter")$("pinGo")?.click()});
+app.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.id==="pin")$("pinGo")?.click();if(e.target.id==="mc")app.querySelector("[data-mtry]")?.click();if(e.target.id==="wlt")app.querySelector('[data-wadd="film"]')&&e.preventDefault()});
 
 /* ---------- أول دخول ---------- */
 const okRoom=r=>/^[A-Za-z0-9]{12,40}$/.test(r);
