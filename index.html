@@ -145,6 +145,9 @@ table.aht .ok{color:#2e8b57;font-weight:700}table.aht .no{color:var(--soft);text
 .rules{font-size:14px;color:var(--soft);margin:0;padding-inline-start:18px}
 .stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.stat b{display:block;font-family:Lalezar,sans-serif;font-size:32px;color:var(--red);line-height:1.1}.stat small{color:var(--soft)}
 .slot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}.slot .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hello{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:12px;display:grid;gap:6px}
+.hello h2{font-size:30px;color:var(--red)}.hello p{margin:0}.hello .left{background:var(--bg);border-radius:14px;padding:10px 12px}
+.hello button{justify-self:start;min-height:38px;padding:4px 14px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:700}
 .subh{font-family:Lalezar,sans-serif;font-size:22px;margin:16px 0 8px}
 </style>
 <main class="wrap" id="app"></main>
@@ -303,7 +306,7 @@ const BDWL=["رسالة حب الصبح ولا قبل النوم؟", "حضن ط�
 const DWL=M.flatMap(md=>md.ss.flatMap(s=>s.q)).filter(q=>/ ولا /.test(q)&&q.length<70);
 const NAMES=["يوسف","نسمة"];
 const LVLS={2:{t:"توقعات وتجهيز للجواز",d:"التوقعات، والمخاوف، والمعلومات والصحة، ولغة القرب."},3:{t:"الرغبة والتفضيلات",d:"الرغبة، والتفضيلات والراحة، والحدود والثقة."},4:{t:"الشغف مع السنين",d:"نحافظ على الشغف، ولما الرغبة تختلف، ومراجعة بيننا."},5:{t:"Go wild · بالعقل",d:"خيالنا، ونلعب سوا، وبالعقل: جرأة محترمة بحدود واضحة."}};
-var BX={};
+var BX={},BA={};
 const ownCards=()=>Object.entries(BX).filter(([,x])=>x).sort((a,b)=>a[1].at-b[1].at);
 const lvSet=l=>l==="h"?BSH:l==="o"?[{t:"كروتنا",q:ownCards().map(([,x])=>x.t)}]:l===2?BS2:l===3?BS3:l===4?BS4:l===5?BS5:BS;
 const bpre=l=>l==="h"?"h-":l==="o"?"o-":(l&&l>1)?l+"-":"";
@@ -324,6 +327,7 @@ const MEMQ=["أول خروجة لينا كانت فين؟", "إحنا اتعرف
 const FAMQ=["أكتر حد قريب مني في عيلتي؟", "أكلة ماما المشهورة؟", "مين أكتر حد دمه خفيف في عيلتي؟", "عيلتي بتتجمع فين في العيد؟", "بابا شغال إيه أو كان شغال إيه؟", "عادة غريبة في عيلتي؟", "مين في عيلتي هيحبك أكتر؟", "أكتر حد في عيلتي شبهي؟", "مين اللي بيطبخ أحلى أكل في عيلتي؟", "أكتر حكاية بتتحكى في عيلتي؟", "مين أكتر حد بيتصل بيا من العيلة؟", "عيلتي أصلها منين؟", "مسلسل أو برنامج عيلتي بتتفرج عليه سوا؟", "مين اللي عارف أسراري في العيلة؟", "أكتر خناقة عائلية مشهورة كانت على إيه؟", "كام واحد في عيلتي القريبة؟", "مين أكتر حد في عيلتي كان عايز يشوفك؟", "أكتر حد بيدلعني في العيلة؟", "أحلى ذكرى ليا مع عيلتي؟", "حاجة عيلتي فخورة بيها فيا؟"];
 const FN_URL=SUPABASE_URL+"/functions/v1/qadetna-push";
 const STAGES=[["met","اتعرفنا"],["family","قعدة الأهل / قراية الفاتحة"],["engage","الخطوبة"],["katb","كتب الكتاب"],["wedding","الفرح"]];
+const LINES=["كل يوم بيعدي، الحكاية بتحلو أكتر 🤍", "ابعت لـ{o} حاجة تضحكه النهارده 😄", "سؤال النهارده مستنيكم في الألعاب 👀", "متنساش تشرب مياه… وتقول لـ{o} وحشتني 💧", "الحلو بيتبني بالتفاصيل الصغيرة ✨", "النهارده فرصة لكارت جديد من القعدات 🃏", "ابتسامة صغيرة دلوقتي، عشان خاطر {o} 🙂", "خطوة خطوة… وبنوصل 💍", "يوم جديد، حكاية جديدة 🌸", "إنتو فريق واحد 🤝", "الكلام الحلو مش بيخلص 💬", "افتكر أول مرة اتكلمتوا… وابتسم 😌", "في رسالة مستنياك في البرطمان؟ 🫙", "اللي بينكم يستاهل كل المجهود 🤍", "شوية صبر، والحلو جاي ✨", "النهارده يوم حلو لخطة الأسبوع 📅", "ادعي لـ{o} دعوة حلوة 🤲", "الضحكة سوا بتفرق 😂", "شاركوا مودكم النهارده 😊", "كل يوم بتعرفوا بعض أكتر 🌱", "حاجة صغيرة منك ممكن تعمل يوم {o} كله 💌", "العلاقات الحلوة بتتسقي كل يوم 🌷", "متخليش يوم يعدي من غير كلمة حلوة 🤍", "{o} يستاهل رسالة حلوة دلوقتي 💌", "مين فيكم هيبدأ قعدة النهارده؟ 👀"];
 const WT={film:"فيلم",series:"مسلسل",anime:"أنمي"},WS=["عايزين نشوفه","بنتفرج عليه","شفناه"];
 const GAMES={
   dwl:{t:"ده ولا ده لايف",d:"كل واحد يختار في السر، وبعدين تشوفوا اتفقتوا ولا لأ",c:"#e8664f",n:()=>DWL.length,q:i=>{const s=DWL[i].replace(/؟$/,"").split(" ولا ");return{t:"ده ولا ده؟",o:[s[0],s.slice(1).join(" ولا ")]}}},
@@ -366,14 +370,14 @@ function apply(key,value){
   const p=key.indexOf(":"),k=p<0?key:key.slice(0,p),id=key.slice(p+1);
   if(key==="live"){live=value;return}
   if(/^(g|ga|gs|xo|ah|dg|gj|tfw|tfg)(:|$)/.test(key)){G[key]=value;return}
-  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd|kh|khn|du|dz|hl|hg|lr|lk|bg|bgt|fm|fmt|fmr|fml|tp|wp|stg):/.test(key)){O[key]=value;return}
+  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd|kh|khn|du|dz|hl|hg|lr|lk|bg|bgt|fm|fmt|fmr|fml|tp|wp|stg|hw):/.test(key)){O[key]=value;return}
   if(k==="card")cards[id]=value;
   else if(k==="extra"){extras=extras.filter(x=>x.id!==id);extras.push({id,...value})}
   else if(k==="done")done[id]=value;
 }
 function unapply(key){
   if(/^(g|ga|gs|xo|ah|dg|gj|tfw|tfg)(:|$)/.test(key)){delete G[key];return}
-  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd|kh|khn|du|dz|hl|hg|lr|lk|bg|bgt|fm|fmt|fmr|fml|tp|wp|stg):/.test(key)){delete O[key];return}
+  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd|kh|khn|du|dz|hl|hg|lr|lk|bg|bgt|fm|fmt|fmr|fml|tp|wp|stg|hw):/.test(key)){delete O[key];return}
   const p=key.indexOf(":"),k=key.slice(0,p),id=key.slice(p+1);
   if(k==="card")delete cards[id];else if(k==="extra")extras=extras.filter(x=>x.id!==id);else if(k==="done")delete done[id];
 }
@@ -394,7 +398,7 @@ async function load(){
   if(error){setSync("مش قادر يوصل للبيانات");return}
   cards={};extras=[];done={};live=null;G={};O={};
   (data||[]).forEach(r=>apply(r.key,r.value));
-  if(together&&live&&live.v)Object.assign(state,{v:live.v,m:live.m,s:live.s,i:live.i,g:live.g,l:live.l});
+
   safeRender();
 }
 function go(p,remote){
@@ -422,6 +426,7 @@ async function connect(){
       {const k=payload.key,v=payload.value||{},id=k.split(":")[1],m=O["msg:"+id];
        if(k.startsWith("msg:")&&v.to===ME)toast(v.replyTo?"جالك رد على رسالتك 💌":"جالك رسالة جديدة 💌");
        else if(k.startsWith("mo:")&&m&&m.from===ME)toast(OTHER()+" "+vb("فتحت","فتح")+" رسالتك ♥");
+       else if(k==="hw:"+OTHER())toast(OTHER()+" "+vb("سابتلك","سابلك")+" كلمة على الرئيسية 🤍");
        else if(k==="md:"+OTHER())toast(OTHER()+" "+vb("غيرت","غير")+" المود "+(v.e||""));
        else if(k.startsWith("jar:")&&v.to===ME)toast("في رسالة جديدة في البرطمان 🫙");
        else if(k.startsWith("whr")&&v.by!==ME){spinning=true;setTimeout(()=>{spinning=false;safeRender()},900)}
@@ -449,6 +454,7 @@ function bApply(key,value){
   if(key==="init")binit=true;
   else if(key.startsWith("agree:"))bagree[key.slice(6)]=value;
   else if(key.startsWith("bx:"))BX[key.slice(3)]=value;
+  else if(key.startsWith("ba:"))BA[key.slice(3)]=value;
   else if(/^agree[2-5]:/.test(key))bagN[+key[5]][key.slice(7)]=value;
   else if(/^(g|ga|gs)(:|$)/.test(key))BG[key]=value;
   else if(key.startsWith("bcard:"))bcards[key.slice(6)]=value;
@@ -469,7 +475,7 @@ async function bload(){
   if(!sb||!BROOM)return;
   const {data,error}=await sb.rpc("q_get",{p_room:BROOM});
   if(error)return;
-  BX={};bcards={};bagree={};bagN={2:{},3:{},4:{},5:{}};BG={};binit=false;(data||[]).forEach(r=>bApply(r.key,r.value));bLoaded=true;
+  BX={};BA={};bcards={};bagree={};bagN={2:{},3:{},4:{},5:{}};BG={};binit=false;(data||[]).forEach(r=>bApply(r.key,r.value));bLoaded=true;
   if(!binit){BROOM="";LS.set("q_broom_"+ROOM,"");}
   safeRender();
 }
@@ -623,9 +629,11 @@ function render(){
       {k:"learn",t:"اتعلّم معايا",d:"كل واحد يعلّم التاني حاجة",c:"#3949ab"},
       {k:"stats",t:"إحنا في أرقام",d:"كروت، أيام، ونقط",c:"#9c2a5c"},
       {k:"fight",t:"وضع الخناقة",d:(O["fm:"]||{}).on?"مفتوح دلوقتي":"نهدى ونتكلم بخطوات",c:"#4a2c2a"}];
-    app.innerHTML=`<div class="cats">${CATS.map(x=>`<button class="cat${x.big?" big":""}" data-cat="${x.k}"${x.soon?' data-soon="1"':""} style="background:${x.c}"><div><h3>${x.t}</h3><small>${x.d}</small></div>${x.soon?'<span class="soon">قريب</span>':""}</button>`).join("")}</div>
+    const hr=new Date().getHours(),greet=hr<12?"صباح الفل":hr<18?"إزيك":"مسا الفل",line=LINES[todayNum()%LINES.length].replace(/\{o\}/g,OTHER()),hw=O["hw:"+OTHER()];
+    app.innerHTML=`<div class="hello"><h2>${greet} يا ${ME==="نسمة"?"نسمة":"يوسف"}</h2><p id="hline"></p>${hw&&hw.t?`<div class="left"><small style="color:var(--soft)">${OTHER()} ${vb("سابتلك","سابلك")} · ${fmtD(hw.at)}</small><p id="hwt"></p></div>`:""}<button id="hwset">سيب كلمة لـ${OTHER()}</button></div><div class="cats">${CATS.map(x=>`<button class="cat${x.big?" big":""}" data-cat="${x.k}"${x.soon?' data-soon="1"':""} style="background:${x.c}"><div><h3>${x.t}</h3><small>${x.d}</small></div>${x.soon?'<span class="soon">قريب</span>':""}</button>`).join("")}</div>
     <div class="quick"><button id="share">لينك القعدة</button><button id="whoami">أنا ${ME==="نسمة"?"نسمة":"يوسف"} · غيّر</button></div>
     <div class="quick"><button id="theme">الوضع: ${({auto:"تلقائي",light:"فاتح",dark:"ليلي"})[LS.get("q_theme")||"auto"]}</button><button id="pushon">${pushOn()?"الإشعارات شغالة ✓":"فعّل الإشعارات"}</button></div>`;
+    {const hl=$("hline");if(hl)hl.textContent=line;const hwt=$("hwt");if(hwt&&hw)hwt.textContent=hw.t}
   }else if(v==="qhome"){
     const all=allDone();
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>قعدات</h2></div><div class="moods">${M.map((md,m)=>`<button class="mood" data-mood="${m}" style="background:${md.c}"><h3>${md.t}</h3><div><small>${moodDone(m)} من 6 قعدات</small><div class="bar"><b style="width:${moodDone(m)/6*100}%"></b></div></div></button>`).join("")}</div>
@@ -677,9 +685,17 @@ function render(){
         return `<div class="lvl">${head}<p class="empty" style="padding:0 0 8px">بيتفتح لما الاتنين يكونوا جاهزين: ${L.d}</p>
           <div class="who2"><span>يوسف ${bagN[n]["يوسف"]?"✓ جاهز":"· لسه"}</span><span>نسمة ${bagN[n]["نسمة"]?"✓ جاهزة":"· لسه"}</span></div>
           <div class="list" style="margin-top:10px">${bagN[n][ME]?`<button class="ses" data-bprev="${n}"><b>اتفرج على المستوى ${n} لوحدي</b><span>معاينة</span></button>`:`<button class="ses" data-bagree="${n}"><b>أنا جاهز نفتح المستوى ${n}</b><span>موافقة</span></button>`}</div></div>`}).join("")}
-      <div class="lvl"><h3>المستوى 6 · 🔥 🫦 🍆 🍑</h3><div class="list">${BSH.map((b,s)=>`<button class="ses" data-blv="h" data-bs="${s}"><b>${b.t}</b><span>${bCount("h",s)} من ${b.q.length} خلصوا</span></button>`).join("")}<button class="ses" id="bown"><b>✍️ كروتنا</b><span>${ownCards().length} كارت كتبناهم</span></button></div></div>
+      <div class="lvl"><h3>🔥 🫦 🍆 🍑</h3><div class="list">${BSH.map((b,s)=>`<button class="ses" data-blv="h" data-bs="${s}"><b>${b.t}</b><span>${bCount("h",s)} من ${b.q.length} خلصوا</span></button>`).join("")}<button class="ses" id="bown"><b>✍️ كروتنا</b><span>${ownCards().length} كارت كتبناهم</span></button><button class="ses" id="bansv"><b>📝 إجاباتنا</b><span>${Object.keys(BA).length} إجابة</span></button></div></div>
       <button class="finish" id="block" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">اقفل القسم على الموبايل دا</button>`;
     }
+  }else if(v==="bansv"){
+    if(!BROOM||!canSee(1)){state.v="bhome";return render()}
+    const own=ownCards(),items=[];
+    BSH.forEach((b,s)=>b.q.forEach((q,i)=>items.push({id:"h-"+s+"-"+i,q,g:b.t})));own.forEach(([id,x])=>items.push({id:"o-"+id,q:x.t,g:"✍️ كروتنا"}));
+    const got=items.filter(x=>BA[x.id+":يوسف"]||BA[x.id+":نسمة"]);
+    app.innerHTML=`<div class="top"><button class="back" data-go="bhome">رجوع</button><h2>📝 إجاباتنا</h2></div>
+    <div class="list">${got.map((x,k)=>`<div class="mem"><small>${x.g}</small><b data-baq="${k}"></b><p>يوسف: <span data-bay="${k}"></span></p><p>نسمة: <span data-ban="${k}"></span></p></div>`).join("")||`<p class="empty">لسه مفيش إجابات. جاوبوا على كروت 🔥 🫦 🍆 🍑 وهتتجمع هنا.</p>`}</div>`;
+    got.forEach((x,k)=>{const q=app.querySelector(`[data-baq="${k}"]`);q.textContent=x.q;app.querySelector(`[data-bay="${k}"]`).textContent=(BA[x.id+":يوسف"]||{}).t||"—";app.querySelector(`[data-ban="${k}"]`).textContent=(BA[x.id+":نسمة"]||{}).t||"—"});
   }else if(v==="bown"){
     if(!BROOM||!canSee(1)){state.v="bhome";return render()}
     const own=ownCards();
@@ -697,10 +713,11 @@ function render(){
     app.innerHTML=`<div class="top"><button class="back" data-go="bhome">رجوع</button><h2>${b.t}</h2></div>
     <div class="stage" style="background:${BCOL}">
       <div class="dots">${Q.map((_,i)=>{const k=own?(own[i]?"o-"+own[i][0]:""):bpre(LV)+state.s+"-"+i;return `<button data-i="${i}" class="${i===state.i?"now":""}${bDone(k)?" ok":""}" aria-label="كارت ${i+1}"></button>`}).join("")}</div>
-      <div class="qcard"><div class="chiprow"><span class="chip l3">${LV==="h"?"🔥🫦🍆🍑":LV==="o"?"كروتنا":"المستوى "+LV} · ${state.i+1}/${Q.length}</span><button class="cdone${bDone(id)?" on":""}" id="bdone">${bDone(id)?"خلصناه ✓":"علّم إنه خلص"}</button></div><div class="qtext" id="qt"></div><textarea id="note" placeholder="ملاحظة بيننا (محفوظة بالرقم السري)…"></textarea></div>
+      <div class="qcard"><div class="chiprow"><span class="chip l3">${LV==="h"?"🔥🫦🍆🍑":LV==="o"?"كروتنا":"المستوى "+LV} · ${state.i+1}/${Q.length}</span><button class="cdone${bDone(id)?" on":""}" id="bdone">${bDone(id)?"خلصناه ✓":"علّم إنه خلص"}</button></div><div class="qtext" id="qt"></div>${(LV==="h"||LV==="o")?`<div class="mem"><small>إجابة ${OTHER()}</small><p id="bao">…</p></div><textarea id="bans" placeholder="إجابتك… بتتحفظ عشان تفتكروها"></textarea>`:`<textarea id="note" placeholder="ملاحظة بيننا (محفوظة بالرقم السري)…"></textarea>`}</div>
       <div class="nav"><button id="prev" ${state.i<=0?"disabled":""}>السابق</button><button class="next" id="next">${state.i>=Q.length-1?"آخر كارت":"التالي"}</button></div>
     </div>`;
-    $("qt").textContent=Q[state.i];$("note").value=cm.note||"";
+    $("qt").textContent=Q[state.i];if($("note"))$("note").value=cm.note||"";
+    if($("bans")){$("bans").value=(BA[id+":"+ME]||{}).t||"";const o=(BA[id+":"+OTHER()]||{}).t;$("bao").textContent=o||"لسه "+(OTHER()==="نسمة"?"مجاوبتش":"مجاوبش")}
   }else if(v==="ours"){
     const unread=msgNews();
     const nW=Object.keys(O).filter(k=>k.startsWith("wl:")).length;
@@ -997,7 +1014,9 @@ $("dlgOk").onclick=()=>{const v=$("dlgIn").value.trim();$("dlg").close();if(v&&d
 $("dlgNo").onclick=()=>$("dlg").close();
 
 let noteT;
-app.addEventListener("input",e=>{if(e.target.id!=="note")return;
+app.addEventListener("input",e=>{
+  if(e.target.id==="bans"&&state.v==="bplay"){const own=state.l==="o"?ownCards():null,id=own?"o-"+((own[state.i]||[])[0]||"x"):bpre(state.l)+state.s+"-"+state.i,val=e.target.value;clearTimeout(noteT);noteT=setTimeout(()=>bput("ba:"+id+":"+ME,{t:val.slice(0,1000),at:Date.now()}),700);return}
+  if(e.target.id!=="note")return;
   if(state.v==="bplay"){const id=state.l==="o"?"o-"+((ownCards()[state.i]||[])[0]||"x"):bpre(state.l)+state.s+"-"+state.i,val=e.target.value;clearTimeout(noteT);noteT=setTimeout(()=>bput("bcard:"+id,{...(bcards[id]||{}),note:val}),700);return}
   const c=deck(state.m,state.s)[state.i];if(!c)return;const id=c.id,val=e.target.value;clearTimeout(noteT);noteT=setTimeout(()=>put("card:"+id,{...(cards[id]||{}),note:val}),700)});
 app.addEventListener("focusout",e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(safeRender,800)});
@@ -1010,8 +1029,10 @@ app.addEventListener("click",async e=>{
   if(t.dataset.bses)return go({v:"bplay",l:1,s:+t.dataset.bses,i:0});
   if(t.dataset.blv){const l=t.dataset.blv==="h"||t.dataset.blv==="o"?t.dataset.blv:+t.dataset.blv;return go({v:"bplay",l,s:+t.dataset.bs||0,i:0})}
   if(t.id==="bown")return go({v:"bown"});
+  if(t.id==="bansv")return go({v:"bansv"});
   if(t.id==="bxadd"){const v=($("bxt").value||"").trim();if(!v)return toast("اكتب الكارت الأول");await bput("bx:"+newId("x"),{t:v.slice(0,300),by:ME,at:Date.now()});($("bxt")||{}).value="";$("bxt")?.blur();return render()}
   if(t.dataset.bxdel){await bdel("bx:"+t.dataset.bxdel);return render()}
+  if(t.id==="hwset"){ask("كلمة تظهر لـ"+OTHER()+" على الصفحة الرئيسية",(O["hw:"+ME]||{}).t||"",async v=>{await put("hw:"+ME,{t:v.slice(0,200),at:Date.now()});notify(ME+" "+(ME==="نسمة"?"سابتلك":"سابلك")+" كلمة: "+v.slice(0,80));toast("اتسابت 🤍");render()});return}
   if(t.id==="theme"){const c=LS.get("q_theme")||"auto",n={auto:"light",light:"dark",dark:"auto"}[c];LS.set("q_theme",n);applyTheme();return render()}
   if(t.id==="pushon"){if(pushOn())return toast("الإشعارات شغالة بالفعل");return pushEnable()}
   if(t.id==="fmstart"){const id=newId("f");await put("fm:",{on:true,step:0,by:ME,id,at:Date.now()});notify(ME+" "+(ME==="نسمة"?"فتحت":"فتح")+" وضع الخناقة. "+(ME==="يوسف"?"تعالي":"تعالى")+" نتكلم بهدوء 🤍");return go({v:"fight"})}
@@ -1151,6 +1172,7 @@ $("together").onchange=e=>{together=e.target.checked;LS.set("q_together",togethe
 app.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.id==="pin")$("pinGo")?.click();if(e.target.id==="mc")app.querySelector("[data-mtry]")?.click();if(e.target.id==="wlt")app.querySelector('[data-wadd="film"]')&&e.preventDefault()});
 
 /* ---------- أول دخول ---------- */
+let hiddenAt=0;document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>120000&&state.v!=="home"&&!$("dlg").open){state.v="home";hiddenAt=0;render()}});
 const okRoom=r=>/^[A-Za-z0-9]{12,40}$/.test(r);
 function finishSetup(){
   LS.set("q_me",ME);LS.set("q_room",ROOM);
