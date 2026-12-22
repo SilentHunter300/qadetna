@@ -115,7 +115,8 @@ main{padding:20px 0 60px}
 .duo div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
 .duo .e{font-size:44px;line-height:1.2}.duo small{color:var(--soft);display:block}
 .emo{display:flex;flex-wrap:wrap;gap:6px}.emo button{min-height:44px;width:46px;padding:0;font-size:24px;background:var(--bg);border:1px solid var(--line);border-radius:12px}.emo button.on{background:var(--red);border-color:var(--red)}
-.big{font-family:Lalezar,sans-serif;font-size:56px;line-height:1;color:var(--red)}
+.bignum{font-family:Lalezar,sans-serif;font-size:56px;line-height:1;color:var(--red)}
+.cats .cat:last-child:nth-child(even){grid-column:1/-1}
 .cdc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;margin-bottom:12px}
 .wheel{background:var(--red);color:#fff;border-radius:22px;padding:28px 16px;text-align:center;font-family:Lalezar,sans-serif;font-size:34px;min-height:120px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
 .wheel.spin{animation:wsp .9s ease}@keyframes wsp{0%{transform:rotate(0)}100%{transform:rotate(1080deg)}}
@@ -704,7 +705,7 @@ function render(){
     const openedToday=opened.some(x=>dayKey(new Date(O["jo:"+x.id].at))===dayKey());
     const sent=Object.entries(O).filter(([k,x])=>k.startsWith("jar:")&&x&&x.from===ME);
     app.innerHTML=`<div class="top"><button class="back" data-go="ours">رجوع</button><h2>برطمان الرسايل</h2></div>
-    <div class="cdc"><div class="big">${waiting.length}</div><p>رسالة مستنياك في البرطمان</p>
+    <div class="cdc"><div class="bignum">${waiting.length}</div><p>رسالة مستنياك في البرطمان</p>
       ${waiting.length?(openedToday?`<p class="empty">فتحت رسالة النهارده. استنى لبكرة 🤍</p>`:`<button class="finish" id="jopen">افتح رسالة النهارده</button>`):""}</div>
     <div class="box"><b>حط رسالة لـ${other} في البرطمان</b><textarea id="jt" placeholder="حاجة حلوة، ذكرى، أو سبب بتحبه عشانه…"></textarea><button class="go" id="jsend">حطها في البرطمان</button>
       <small style="color:var(--soft)">حطيت ${sent.length} رسالة، اتفتح منهم ${sent.filter(([k])=>O["jo:"+k.slice(4)]).length}. رسايل البرطمان مش مقفولة برقم.</small></div>
@@ -731,8 +732,8 @@ function render(){
   }else if(v==="count"){
     const c=O["cd:"]||{},w=c.w?dayNum(c.w)-todayNum():null,e=c.e?todayNum()-dayNum(c.e):null;
     app.innerHTML=`<div class="top"><button class="back" data-go="ours">رجوع</button><h2>العداد</h2></div>
-    <div class="cdc"><div class="big">${w==null?"؟":w<0?"♥":w}</div><p>${w==null?"حطوا تاريخ الفرح تحت":w<0?"اتجوزنا من "+(-w)+" يوم":w===0?"النهارده الفرح! 🎉":"يوم فاضل على الفرح"}</p></div>
-    <div class="cdc"><div class="big" style="font-size:44px">${e==null?"؟":e}</div><p>${e==null?"حطوا تاريخ الخطوبة تحت":"يوم من ساعة ما اتخطبنا"}</p></div>
+    <div class="cdc"><div class="bignum">${w==null?"؟":w<0?"♥":w}</div><p>${w==null?"حطوا تاريخ الفرح تحت":w<0?"اتجوزنا من "+(-w)+" يوم":w===0?"النهارده الفرح! 🎉":"يوم فاضل على الفرح"}</p></div>
+    <div class="cdc"><div class="bignum" style="font-size:44px">${e==null?"؟":e}</div><p>${e==null?"حطوا تاريخ الخطوبة تحت":"يوم من ساعة ما اتخطبنا"}</p></div>
     <div class="box"><label>تاريخ الفرح<input id="cdw" type="date" value="${c.w||""}"></label><label>تاريخ الخطوبة<input id="cde" type="date" value="${c.e||""}"></label><button class="go" id="cdsave">احفظ التواريخ</button></div>`;
   }else if(v==="mem"){
     const items=Object.entries(O).filter(([k,x])=>k.startsWith("mem:")&&x).map(([k,x])=>({id:k.slice(4),...x})).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
@@ -790,7 +791,7 @@ function render(){
     const doneN=J30.filter(x=>x.done).length,dz=n=>(O["dz:"+dk+":"+n]||{}).v||[];
     const duas=Object.entries(O).filter(([k,x])=>k.startsWith("du:")&&x).map(([k,x])=>({id:k.slice(3),...x})).sort((a,b)=>b.at-a.at);
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>ديننا سوا</h2></div>
-    <div class="cdc"><div class="big" style="color:#2f6b5a">${doneN}/30</div><p>جزء خلصناهم في الختمة${kn?` · ختمنا قبل كده ${kn} مرة`:""}</p></div>
+    <div class="cdc"><div class="bignum" style="color:#2f6b5a">${doneN}/30</div><p>جزء خلصناهم في الختمة${kn?` · ختمنا قبل كده ${kn} مرة`:""}</p></div>
     <div class="box"><b>الختمة المشتركة</b><small style="color:var(--soft)">دوسة: تاخد الجزء. دوسة تانية: خلصته. دوسة تالتة: تسيبه.</small>
       <div class="juz">${J30.map((x,i)=>`<button data-juz="${i+1}" class="${x.done?"d":x.by==="يوسف"?"y":x.by==="نسمة"?"n":""}">${i+1}<br><small>${x.done?"✓ "+(x.by||""):x.by||""}</small></button>`).join("")}</div>
       ${doneN===30?`<button class="go" id="khnew">ختمنا! نبدأ ختمة جديدة</button>`:""}</div>
@@ -803,7 +804,7 @@ function render(){
     const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return dayKey(d)});
     const wk=n=>days.reduce((s,k)=>s+(+hv(k,n).steps||0),0),both=wk("يوسف")+wk("نسمة"),mx=Math.max(1,...days.flatMap(k=>NAMES.map(n=>+hv(k,n).steps||0)));
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>صحتنا</h2></div>
-    <div class="cdc"><div class="big" style="color:#d35400">${Math.round(both/goal*100)}%</div><p>تحدي الأسبوع: ${both.toLocaleString("ar-EG")} من ${goal.toLocaleString("ar-EG")} خطوة سوا</p></div>
+    <div class="cdc"><div class="bignum" style="color:#d35400">${Math.round(both/goal*100)}%</div><p>تحدي الأسبوع: ${both.toLocaleString("ar-EG")} من ${goal.toLocaleString("ar-EG")} خطوة سوا</p></div>
     <div class="duo">${NAMES.map(n=>{const x=hv(dk,n);return `<div><small>${n} النهارده</small><b style="font-size:24px">${(+x.steps||0).toLocaleString("ar-EG")}</b><small>خطوة · ${+x.water||0} كوباية مياه${x.sport?" · رياضة ✓":""}</small></div>`}).join("")}</div>
     <div class="box"><b>سجّل النهارده</b><input id="hls" type="number" inputmode="numeric" placeholder="عدد الخطوات" value="${me.steps||""}">
       <div class="chips" style="margin:0"><button id="hlw-">− مياه</button><button disabled>${+me.water||0} كوباية</button><button id="hlw+">+ مياه</button><button id="hlsp" class="${me.sport?"on":""}">عملت رياضة</button></div>
