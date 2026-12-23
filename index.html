@@ -726,9 +726,8 @@ function render(){
   }else if(v==="ours"){
     const unread=msgNews();
     const nW=Object.keys(O).filter(k=>k.startsWith("wl:")).length;
-    const T=[{k:"watch",t:"قايمة المشاهدة",d:`أفلام، مسلسلات، أنمي · ${nW} في القايمة`,c:"#e0217a"},{k:"msgs",t:"رسايل بالرقم السري",d:unread?`في جديد (${unread})`:"سيب رسالة متتفتحش غير بالرقم",c:"#9c2a5c"},
-      {k:"today",t:"مود النهارده",d:(O["md:"+OTHER()]?OTHER()+" "+(O["md:"+OTHER()].e||""):"كل واحد يقول مزاجه"),c:"#b9763a"},
-      {k:"jar",t:"برطمان الرسايل",d:(()=>{const n=Object.entries(O).filter(([k,x])=>k.startsWith("jar:")&&x&&x.to===ME&&!O["jo:"+k.slice(4)]).length;return n?`فيه ${n} مستنية`:"رسالة واحدة تتفتح كل يوم"})(),c:"#d9577f"},
+    const T=[{k:"watch",t:"قايمة المشاهدة",d:`أفلام، مسلسلات، أنمي · ${nW} في القايمة`,c:"#e0217a"},      {k:"today",t:"مود النهارده",d:(O["md:"+OTHER()]?OTHER()+" "+(O["md:"+OTHER()].e||""):"كل واحد يقول مزاجه"),c:"#b9763a"},
+      {k:"jar",t:"برطمان الرسايل",d:(()=>{const n=Object.entries(O).filter(([k,x])=>k.startsWith("jar:")&&x&&x.to===ME&&!O["jo:"+k.slice(4)]).length;return [n?`🫙 ${n} مستنية`:"",unread?`🔒 في جديد (${unread})`:""].filter(Boolean).join(" · ")||"رسايل يوم بيوم، أو بالرقم السري"})(),c:"#d9577f"},
       {k:"clist",t:"لستة الفرح والشقة",d:(()=>{const a=Object.entries(O).filter(([k])=>k.startsWith("cl:"));return a.length?`${a.filter(([,x])=>x&&x.done).length} من ${a.length} خلصوا`:"مهام نعلّم عليها سوا"})(),c:"#6f4e37"},
       {k:"wheel",t:"عجلة القرار",d:"ناكل إيه؟ نخرج فين؟",c:"#a05a7a"},
       {k:"topics",t:"مواضيع عايز أفتحها",d:(()=>{const n=Object.entries(O).filter(([k,x])=>k.startsWith("tp:")&&x&&!x.done).length;return n?`${n} موضوع مستني`:"حط موضوع نتكلم فيه"})(),c:"#9c4f6b"},
@@ -766,7 +765,7 @@ function render(){
         open?`<input id="mc" type="password" inputmode="numeric" autocomplete="off" placeholder="الرقم"><button class="go" data-mtry="${m.id}">افتح</button>`:
         `<button class="go" data-mopen="${m.id}">${mine?"افتحها تشوفها":"افتح الرسالة"}</button>`}
       ${mine?`<button data-mdel="${m.id}" style="background:transparent;color:var(--soft);min-height:36px">امسح الرسالة وردودها</button>`:""}</div>`};
-    app.innerHTML=`<div class="top"><button class="back" data-go="ours">رجوع</button><h2>رسايل بالرقم السري</h2></div>
+    app.innerHTML=`<div class="top"><button class="back" data-go="ours">رجوع</button><h2>برطمان الرسايل</h2></div><div class="seg" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px">${[["jar","🫙 يوم بيوم"],["msgs","🔒 بالرقم"]].map(([k,l])=>`<button data-go="${k}" style="min-height:40px;border-radius:999px;font-weight:700;${state.v===k?"background:var(--red);color:#fff":"background:transparent"}">${l}${k==="msgs"&&msgNews()&&state.v!=="msgs"?" •":""}</button>`).join("")}</div>
     <div class="box"><b>رسالة جديدة لـ${other}</b><textarea id="mtext" placeholder="اكتب رسالتك…"></textarea>
       <input id="mcode" type="password" inputmode="numeric" autocomplete="off" placeholder="رقم سري للرسالة (4 أرقام أو أكتر)">
       <input id="mhint" placeholder="تلميح للرقم (اختياري)، زي: اليوم اللي اتعرفنا فيه" autocomplete="off">
@@ -789,7 +788,7 @@ function render(){
     const waiting=mineIn.filter(x=>!O["jo:"+x.id]).sort((a,b)=>a.at-b.at),opened=mineIn.filter(x=>O["jo:"+x.id]).sort((a,b)=>(O["jo:"+b.id].at)-(O["jo:"+a.id].at));
     const openedToday=opened.some(x=>dayKey(new Date(O["jo:"+x.id].at))===dayKey());
     const sent=Object.entries(O).filter(([k,x])=>k.startsWith("jar:")&&x&&x.from===ME);
-    app.innerHTML=`<div class="top"><button class="back" data-go="ours">رجوع</button><h2>برطمان الرسايل</h2></div>
+    app.innerHTML=`<div class="top"><button class="back" data-go="ours">رجوع</button><h2>برطمان الرسايل</h2></div><div class="seg" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px">${[["jar","🫙 يوم بيوم"],["msgs","🔒 بالرقم"]].map(([k,l])=>`<button data-go="${k}" style="min-height:40px;border-radius:999px;font-weight:700;${state.v===k?"background:var(--red);color:#fff":"background:transparent"}">${l}${k==="msgs"&&msgNews()&&state.v!=="msgs"?" •":""}</button>`).join("")}</div>
     <div class="cdc"><div class="bignum">${waiting.length}</div><p>رسالة مستنياك في البرطمان</p>
       ${waiting.length?(openedToday?`<p class="empty">فتحت رسالة النهارده. استنى لبكرة 🤍</p>`:`<button class="finish" id="jopen">افتح رسالة النهارده</button>`):""}</div>
     <div class="box"><b>حط رسالة لـ${other} في البرطمان</b><textarea id="jt" placeholder="حاجة حلوة، ذكرى، أو سبب بتحبه عشانه…"></textarea><button class="go" id="jsend">حطها في البرطمان</button>
