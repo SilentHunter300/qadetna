@@ -726,8 +726,8 @@ function render0(){
     const CATS=[
       {k:"qhome",t:"قعدات",d:`${nS} قعدة نتكلم فيها · خلصنا ${all}`,c:"#FFC2DD",big:1},
       {k:"games",t:"ألعاب سوا",d:"سؤال اليوم، ده ولا ده، مين فينا، وأكتر",c:"#FFD3C4"},
-      {k:"forus",t:"لبعض",d:msgNews()?`في جديد في الرسايل (${msgNews()})`:"المود، البرطمان، الهدايا، والتحدي",c:"#F8C8D8"},
-      {k:"time",t:"وقتنا سوا",d:(()=>{const e=OL("ev:").filter(x=>dayNum(x.d)>=todayNum()).sort((a,b)=>dayNum(a.d)-dayNum(b.d))[0];return e?"📅 "+dLeft(dayNum(e.d)-todayNum())+": "+e.t.slice(0,28):"مواعيد، خروجات، أفلام، وأكل"})(),c:"#C9D6F7"},
+      {k:"forus",t:"لبعض",d:msgNews()?`في جديد في الرسايل (${msgNews()})`:"خريطتنا، المود، البرطمان، والهدايا",c:"#F8C8D8"},
+      {k:"time",t:"وقتنا سوا",d:(()=>{const e=OL("ev:").filter(x=>dayNum(x.d)>=todayNum()).sort((a,b)=>dayNum(a.d)-dayNum(b.d))[0];return e?"📅 "+dLeft(dayNum(e.d)-todayNum())+": "+e.t.slice(0,28):"قعدة أونلاين، مواعيد، أفلام، وأكل"})(),c:"#C9D6F7"},
       {k:"wedding",t:"طريقنا للفرح",d:(()=>{const s=stageInfo();return s.cur?(s.next&&s.next.left!=null?`فاضل ${s.next.left} يوم على ${s.next.n}`:`إحنا في: ${s.cur.n}`):"مرحلتنا، اللستة، والميزانية"})(),c:"#EBD3B8"},
       {k:"grow",t:"نكبر سوا",d:"ديننا، صحتنا، ونتعلم من بعض",c:"#C6E8D9"},
       {k:"memhub",t:"ذكرياتنا",d:"التايملاين، أرقامنا، وأوسمتنا",c:"#EBC8F0"},
