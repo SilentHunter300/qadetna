@@ -15,5 +15,5 @@
 
 ## تقني
 - الصفحة كلها في index.html. التخزين في Supabase مشروع muslim-habits: جدول qadetna_rows عن طريق q_get وq_put وq_del.
-- بعد أي تعديل: زوّد رقم الكاش في sw.js (دلوقتي qadetna-v27).
+- بعد أي تعديل: زوّد رقم الكاش في sw.js (دلوقتي qadetna-v28).
 - مشروع Supabase نفسه فيه كمان تطبيق Weg (جدول weg_rows). متمسحش المشروع.
