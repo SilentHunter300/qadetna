@@ -413,14 +413,14 @@ function apply(key,value){
   const p=key.indexOf(":"),k=p<0?key:key.slice(0,p),id=key.slice(p+1);
   if(key==="live"){live=value;return}
   if(/^(g|ga|gs|xo|ah|dg|gj|tfw|tfg)(:|$)/.test(key)){G[key]=value;return}
-  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd|kh|khn|du|dz|hl|hg|lr|lk|bg|bgt|fm|fmt|fmr|fml|tp|wp|stg|hw|bk|gf|ev|kc|wb|wbd|ch|chd|tc|lm|dt):/.test(key)){O[key]=value;return}
+  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd|kh|khn|du|dz|hl|hg|lr|lk|bg|bgt|fm|fmt|fmr|fml|tp|wp|stg|hw|bk|gf|ev|kc|wb|wbd|ch|chd|tc|tcs|lm|dt):/.test(key)){O[key]=value;return}
   if(k==="card")cards[id]=value;
   else if(k==="extra"){extras=extras.filter(x=>x.id!==id);extras.push({id,...value})}
   else if(k==="done")done[id]=value;
 }
 function unapply(key){
   if(/^(g|ga|gs|xo|ah|dg|gj|tfw|tfg)(:|$)/.test(key)){delete G[key];return}
-  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd|kh|khn|du|dz|hl|hg|lr|lk|bg|bgt|fm|fmt|fmr|fml|tp|wp|stg|hw|bk|gf|ev|kc|wb|wbd|ch|chd|tc|lm|dt):/.test(key)){delete O[key];return}
+  if(/^(wl|wr|msg|mo|mr|md|jar|jo|cl|wh|whr|cd|mem|qd|kh|khn|du|dz|hl|hg|lr|lk|bg|bgt|fm|fmt|fmr|fml|tp|wp|stg|hw|bk|gf|ev|kc|wb|wbd|ch|chd|tc|tcs|lm|dt):/.test(key)){delete O[key];return}
   const p=key.indexOf(":"),k=key.slice(0,p),id=key.slice(p+1);
   if(k==="card")delete cards[id];else if(k==="extra")extras=extras.filter(x=>x.id!==id);else if(k==="done")delete done[id];
 }
@@ -470,7 +470,7 @@ async function connect(){
        if(k.startsWith("msg:")&&v.to===ME)toast(v.replyTo?"جالك رد على رسالتك 💌":"جالك رسالة جديدة 💌");
        else if(k.startsWith("mo:")&&m&&m.from===ME)toast(OTHER()+" "+vb("فتحت","فتح")+" رسالتك ♥");
        else if(k.startsWith("ev:")&&v.by===OTHER())toast("📅 موعد جديد: "+(v.t||""));
-       else if(k.startsWith("chd:")&&k.endsWith(":"+OTHER()))toast(OTHER()+" "+vb("خلصت","خلص")+" مهمة التحدي 🌙");
+       else if(k.startsWith("chd:")&&k.endsWith(":"+OTHER()))toast(OTHER()+" "+vb("عملت","عمل")+" حاجة حلوة من الـ30 💜");
        else if(k==="tc:"+OTHER()&&v.at)showTouch(v);
        else if(k==="dt:"&&v.on&&v.by===OTHER()&&state.v!=="date")toast(OTHER()+" "+vb("بدأت","بدأ")+" قعدة أونلاين "+((DTY.find(x=>x.k===v.type)||{}).e||"")+" · ادخل وقتنا سوا");
        else if(k==="hw:"+OTHER())toast(OTHER()+" "+vb("سابتلك","سابلك")+" كلمة على الرئيسية 🤍");
@@ -632,7 +632,7 @@ function mRoot(id){let x=id,n=0;while(n++<50){const m=O["msg:"+x];if(!m||!m.repl
 async function decMsg(m,code){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.iv)},await mKey(code,unb64(m.salt)),unb64(m.ct));return new TextDecoder().decode(pt)}
 const OTHER=()=>ME==="يوسف"?"نسمة":"يوسف",vb=(f,m)=>OTHER()==="نسمة"?f:m;
 function touchOpts(){const hr=new Date().getHours(),o=[...TOUCH];if(hr>=4&&hr<14)o.unshift("صباح الخير ☀️");if(hr>=20||hr<4)o.unshift("تصبح على خير ✨");return o}
-function showTouch(tc){LS.set("q_tcseen",String(tc.at));if(document.getElementById("tcov"))return;
+function showTouch(tc){LS.set("q_tcseen",String(tc.at));try{const r=O["tcs:"+OTHER()];if(sb&&tc.at&&(!r||r.at<tc.at))put("tcs:"+OTHER(),{at:tc.at,seen:Date.now()})}catch(e){}if(document.getElementById("tcov"))return;
   const d=document.createElement("div");d.id="tcov";d.setAttribute("role","alert");
   d.innerHTML=`<div class="tcin"><div class="tcbig">${tc.sp?"🫦":"💗"}</div><b></b><small></small><button>🤍</button></div>${Array.from({length:14},(_,i)=>`<i style="left:${(i*7+5)%100}%;animation-delay:${(i%7)*.25}s">${["💗","🤍","💜","✨"][i%4]}</i>`).join("")}`;
   d.querySelector("b").textContent=tc.p;d.querySelector("small").textContent=OTHER()+" · "+fmtD(tc.at);
@@ -647,7 +647,7 @@ function BADGES(){
    ["📸","ذكريات","5 ذكريات في التايملاين",cnt("mem:"),5],["✅","عملناها","أول حاجة من نفسنا نعمل",bkD,1],["🌍","مغامرين","10 حاجات من نفسنا نعمل",bkD,10],
    ["🍳","شيفات","3 وصفات عملناها",rec,3],["🎁","مفاجأة","أول هدية اتحجزت",OL("gf:").filter(x=>x.res).length,1],["📅","منظمين","5 مواعيد في مواعيدنا",cnt("ev:"),5],
    ["💬","صراحة","5 مواضيع اتكلمنا فيها",OL("tp:").filter(x=>x.done).length,5],["🕊️","صلح","أول خلاف حليناه",cnt("fml:"),1],["💍","صندوق الفرح","رسالة من كل واحد في صندوق الفرح",(OL("wb:").some(x=>x.from==="يوسف")?1:0)+(OL("wb:").some(x=>x.from==="نسمة")?1:0),2],
-   ["🌙","أسبوع سوا","7 أيام في التحدي خلصناهم إحنا الاتنين",chBoth,7],["🏅","التحدي كامل","30 يوم في التحدي إحنا الاتنين",chBoth,30]];
+   ["🌙","أسبوع حلو","7 حاجات حلوة عملناها سوا",chBoth,7],["🏅","الـ30 كلهم","الـ30 حاجة الحلوة كلهم",chBoth,30]];
   return B.map(([e,t,d,n,goal])=>({e,t,d,n:Math.min(n,goal),goal,ok:n>=goal}))}
 function msgNews(){const seen=+(LS.get("q_mseen")||0);let n=0;
   Object.entries(O).forEach(([k,v])=>{if(!v)return;const id=k.split(":")[1],m=O["msg:"+id];
@@ -694,7 +694,7 @@ function HUB(v){const nW=Object.keys(O).filter(k=>k.startsWith("wl:")).length,un
     {k:"jar",t:"برطمان الرسايل",d:(()=>{const n=Object.entries(O).filter(([k,x])=>k.startsWith("jar:")&&x&&x.to===ME&&!O["jo:"+k.slice(4)]).length;return [n?`🫙 ${n} مستنية`:"",unread?`🔒 في جديد (${unread})`:""].filter(Boolean).join(" · ")||"رسايل يوم بيوم، أو بالرقم السري"})(),c:"#F8C8D8"},
     {k:"gifts",t:"قايمة الهدايا",d:"اكتب نفسك في إيه، واحجز من قايمة "+OTHER(),c:"#EBC8F0"},
     {k:"lmap",t:"خريطتنا",d:"أسئلة صغيرة نعرف بيها تفاصيل بعض",c:"#C9D6F7"},
-    {k:"chal",t:"تحدي 30 يوم",d:(()=>{const s=(O["ch:"]||{}).at;if(s==null)return"مهمة صغيرة كل يوم";const d=todayNum()-s+1;return d>30?"خلص التحدي":`اليوم ${d} من 30`})(),c:"#D9C8FF"}]};
+    {k:"chal",t:"30 حاجة حلوة",d:(()=>{const s=(O["ch:"]||{}).at;if(s==null)return"حاجة صغيرة حلوة كل يوم، على راحتكم";const d=todayNum()-s+1;return d>30?"كلهم مفتوحين، اعملوا اللي يعجبكم":"النهارده اتفتحت حاجة جديدة 💜"})(),c:"#D9C8FF"}]};
   if(v==="time")return{t:"وقتنا سوا",i:[
     {k:"date",t:"قعدة أونلاين",d:(()=>{const d=O["dt:"];return d&&d.on?"شغالة دلوقتي "+((DTY.find(x=>x.k===d.type)||{}).e||""):"قهوة، عشا، فيلم، أو فكرة جديدة"})(),c:"#FFD3C4",big:1},
     {k:"dates",t:"مواعيدنا",d:(()=>{const n=OL("ev:").filter(x=>dayNum(x.d)>=todayNum()).length;return n?`${n} موعد جاي`:"خروجات، مكالمات، ومناسبات"})(),c:"#C9D6F7"},
@@ -715,7 +715,7 @@ function HUB(v){const nW=Object.keys(O).filter(k=>k.startsWith("wl:")).length,un
   if(v==="memhub")return{t:"ذكرياتنا",i:[
     {k:"mem",t:"التايملاين",d:"تواريخنا المهمة",c:"#EBC8F0",big:1},
     {k:"stats",t:"إحنا في أرقام",d:"كروت، أيام، ونقط",c:"#F8C8D8"},
-    {k:"badges",t:"أوسمتنا",d:`${BADGES().filter(b=>b.ok).length} من ${BADGES().length} وسام`,c:"#FFE9A8"}]};
+    {k:"badges",t:"أوسمتنا",d:`${BADGES().filter(b=>b.ok).length} ذكرى حلوة اتفتحت`,c:"#FFE9A8"}]};
   return null}
 function render(){const ae=document.activeElement;if(state.v==="lmap"&&ae&&ae.dataset&&ae.dataset.lm&&app.contains(ae)){app.querySelectorAll("[data-lm]").forEach(inp=>{const o=(O["lm:"+inp.dataset.lm+":"+OTHER()]||{}).t,box=inp.parentElement.querySelector(".oth");if(box)box.textContent=o||"لسه"});return}render0();const b=app.querySelector(".top .back");if(b&&PARENT[state.v])b.dataset.go=PARENT[state.v]}
 function render0(){
@@ -735,11 +735,13 @@ function render0(){
       {k:"bhome",t:"بيننا",d:"الكلام الخاص · بالرقم السري",c:"",dark:1},
       {k:"fight",t:"وضع الخناقة",d:(O["fm:"]||{}).on?"مفتوح دلوقتي":"نهدى ونتكلم بخطوات",c:"#E8E0F5"}];
     const hr=new Date().getHours(),greet=hr<12?"صباح الفل":hr<18?"إزيك":"مسا الفل",line=LINES[todayNum()%LINES.length].replace(/\{o\}/g,OTHER()),hw=O["hw:"+OTHER()];
-    app.innerHTML=`<div class="hello"><h2>${greet} يا ${ME==="نسمة"?"نسمة":"يوسف"}</h2><p id="hline"></p><p id="hev" style="margin:0;font-weight:700" hidden></p>${hw&&hw.t?`<div class="left"><small style="color:var(--soft)">${OTHER()} ${vb("سابتلك","سابلك")} · ${fmtD(hw.at)}</small><p id="hwt"></p></div>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="tcopen" style="background:var(--red);color:#fff;border-color:var(--red)">💗 لمسة</button><button id="hwset">سيب كلمة لـ${OTHER()}</button></div><p id="tclast" style="margin:0;color:var(--soft);font-size:14px" hidden></p></div><div class="cats">${CATS.map(tile).join("")}</div>
+    app.innerHTML=`<div class="hello"><h2>${greet} يا ${ME==="نسمة"?"نسمة":"يوسف"}</h2><p id="hline"></p><p id="hev" style="margin:0;font-weight:700" hidden></p>${hw&&hw.t?`<div class="left"><small style="color:var(--soft)">${OTHER()} ${vb("سابتلك","سابلك")} · ${fmtD(hw.at)}</small><p id="hwt"></p></div>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="tcopen" style="background:var(--red);color:#fff;border-color:var(--red)">💗 لمسة</button><button id="hwset">سيب كلمة لـ${OTHER()}</button></div><p id="tclast" style="margin:0;color:var(--soft);font-size:14px" hidden></p><p id="tcseen" style="margin:0;color:var(--soft);font-size:13px" hidden></p></div><div class="cats">${CATS.map(tile).join("")}</div>
     <div class="quick"><button id="share">لينك القعدة</button><button id="whoami">أنا ${ME==="نسمة"?"نسمة":"يوسف"} · غيّر</button></div>
+    <div class="quick"><button id="backup">⬇️ نسخة احتياطية</button></div>
     <div class="quick"><button id="theme">الوضع: ${({auto:"تلقائي",light:"فاتح",dark:"ليلي"})[LS.get("q_theme")||"auto"]}</button><button id="pushon">${pushOn()?"الإشعارات شغالة ✓":"فعّل الإشعارات"}</button></div>`;
     {const tl=$("tclast"),tc=O["tc:"+OTHER()];if(tl&&tc&&Date.now()-tc.at<12*36e5){tl.hidden=false;tl.textContent=(tc.sp?"🔥 "+OTHER()+" "+vb("بعتتلك","بعتلك")+" لمسة سبايسي":"💗 "+OTHER()+": "+tc.p)+" · "+fmtD(tc.at)}
-     if(tc&&tc.at>+(LS.get("q_tcseen")||0))setTimeout(()=>showTouch(tc),300);}
+     if(tc&&tc.at>+(LS.get("q_tcseen")||0))setTimeout(()=>showTouch(tc),300);
+     const mt=O["tc:"+ME],sn=O["tcs:"+ME],ts=$("tcseen");if(ts&&mt&&mt.at&&Date.now()-mt.at<24*36e5){ts.hidden=false;ts.textContent=sn&&sn.at>=mt.at?"✓✓ "+OTHER()+" "+vb("شافت","شاف")+" لمستك":"✓ لمستك وصلت، لسه متشافتش"}}
     {const hl=$("hline");if(hl)hl.textContent=line;const he=$("hev"),ev=OL("ev:").filter(x=>{const n=dayNum(x.d)-todayNum();return n===0||n===1}).sort((a,b)=>dayNum(a.d)-dayNum(b.d)||String(a.tm||"").localeCompare(String(b.tm||"")))[0];if(he&&ev){he.hidden=false;he.textContent="📅 "+dLeft(dayNum(ev.d)-todayNum())+(ev.tm?" "+ev.tm:"")+": "+ev.t}const hwt=$("hwt");if(hwt&&hw)hwt.textContent=hw.t}
   }else if(v==="qhome"){
     const all=allDone();
@@ -912,8 +914,8 @@ function render0(){
       {k:"dates",t:"مواعيدنا",d:(()=>{const n=OL("ev:").filter(x=>dayNum(x.d)>=todayNum()).length;return n?`${n} موعد جاي`:"خروجات، مكالمات، ومناسبات"})(),c:"#C9D6F7"},
       {k:"kitchen",t:"مطبخنا",d:"أكلات بنحبها، ووصفات نعملها",c:"#FFDDB8"},
       {k:"wbox",t:"صندوق يوم الفرح",d:(()=>{const d=(O["wbd:"]||{}).d,n=OL("wb:").length;return d?(dayNum(d)<=todayNum()?`اتفتح! ${n} رسالة`:`${n} رسالة · يتفتح ${dLeft(dayNum(d)-todayNum())}`):"رسايل متتفتحش غير يوم الفرح"})(),c:"#E3CDB5"},
-      {k:"chal",t:"تحدي 30 يوم",d:(()=>{const s=(O["ch:"]||{}).at;if(s==null)return"مهمة صغيرة كل يوم";const d=todayNum()-s+1;return d>30?"خلص التحدي":`اليوم ${d} من 30`})(),c:"#C6E8D9"},
-      {k:"badges",t:"أوسمتنا",d:`${BADGES().filter(b=>b.ok).length} من ${BADGES().length} وسام`,c:"#EBD3B8"}];
+      {k:"chal",t:"30 حاجة حلوة",d:(()=>{const s=(O["ch:"]||{}).at;if(s==null)return"حاجة صغيرة حلوة كل يوم، على راحتكم";const d=todayNum()-s+1;return d>30?"كلهم مفتوحين، اعملوا اللي يعجبكم":"النهارده اتفتحت حاجة جديدة 💜"})(),c:"#C6E8D9"},
+      {k:"badges",t:"أوسمتنا",d:`${BADGES().filter(b=>b.ok).length} ذكرى حلوة اتفتحت`,c:"#EBD3B8"}];
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>خططنا</h2></div>
     <div class="cats">${T2.map(x=>`<button class="cat" data-cat="${x.k}" style="background:${x.c}"><div><h3>${x.t}</h3><small>${H(x.d)}</small></div></button>`).join("")}</div>`;
   }else if(v==="bucket"){
@@ -955,24 +957,25 @@ function render0(){
      <small style="color:var(--soft)">الرسايل مستخبية عن الاتنين لحد يوم الفرح، حتى اللي كتبتها إنت.</small></div>`}`;
   }else if(v==="chal"){
     const s=(O["ch:"]||{}).at;
-    if(s==null){app.innerHTML=`<div class="top"><button class="back" data-go="plans">رجوع</button><h2>تحدي 30 يوم</h2></div>
-      <div class="cdc"><div class="bignum">30</div><p>يوم، كل يوم مهمة صغيرة تعملوها إنتو الاتنين.</p><button class="finish" id="chstart">يلا نبدأ النهارده</button></div>`;}
+    if(s==null){app.innerHTML=`<div class="top"><button class="back" data-go="plans">رجوع</button><h2>30 حاجة حلوة</h2></div>
+      <div class="cdc"><div class="bignum">30</div><p>حاجة صغيرة حلوة بتتفتح كل يوم. مفيش حاجة اسمها فاتتكم، اعملوها وقت ما تحبوا.</p><button class="finish" id="chstart">يلا نبدأ</button></div>`;}
     else{const day=todayNum()-s+1,cur=Math.min(day,30),task=i=>CHL[i-1].replace(/\{o\}/g,OTHER()),dn=(i,n)=>!!O["chd:"+i+":"+n],both=CHL.filter((_,i)=>dn(i+1,"يوسف")&&dn(i+1,"نسمة")).length;
-      app.innerHTML=`<div class="top"><button class="back" data-go="plans">رجوع</button><h2>تحدي 30 يوم</h2></div>
+      app.innerHTML=`<div class="top"><button class="back" data-go="plans">رجوع</button><h2>30 حاجة حلوة</h2></div>
       ${day<=30?`<div class="cdc"><small>اليوم ${cur} من 30</small><p style="font-size:20px;font-weight:700" id="chtask"></p>
-        <p>${["يوسف","نسمة"].map(n=>`${n}: ${dn(cur,n)?"✓ خلص":"لسه"}`).join(" · ")}</p>
-        ${dn(cur,ME)?"":`<button class="finish" data-chdo="${cur}">خلصتها</button>`}</div>`:`<div class="cdc"><div class="bignum">${both}/30</div><p>خلص التحدي! يوم عملتوه إنتو الاتنين.</p><button class="finish" id="chstart">نبدأ من جديد</button></div>`}
-      <div class="chgrid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${CHL.map((_,k)=>{const i=k+1,y=dn(i,"يوسف"),nn=dn(i,"نسمة"),bg=y&&nn?"var(--red);color:#fff":y||nn?"var(--card);border:2px solid var(--red)":i<cur||day>30?"var(--bg);opacity:.5":"var(--card)";return `<button data-chday="${i}" style="min-height:44px;border-radius:12px;font-weight:700;background:${bg}">${i}</button>`}).join("")}</div>
+        <p>${["يوسف","نسمة"].filter(n=>dn(cur,n)).map(n=>`${n} ✓`).join(" · ")||"&nbsp;"}</p>
+        ${dn(cur,ME)?"":`<button class="finish" data-chdo="${cur}">عملتها 💜</button>`}</div>`:`<div class="cdc"><div class="bignum">${both}</div><p>حاجة حلوة عملتوها سوا 💜 والباقي لسه مستنيكم في أي وقت.</p><button class="finish" id="chstart">نبدأ من جديد</button></div>`}
+      <div class="chgrid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${CHL.map((_,k)=>{const i=k+1,y=dn(i,"يوسف"),nn=dn(i,"نسمة"),bg=y&&nn?"var(--red);color:#fff":y||nn?"var(--card);border:2px solid var(--red)":i>cur&&day<=30?"var(--bg);opacity:.45":"var(--card)";return `<button data-chday="${i}" style="min-height:44px;border-radius:12px;font-weight:700;background:${bg}">${i}</button>`}).join("")}</div>
       <p class="empty" id="chpeek" style="margin-top:10px"></p>
-      ${day<=30?`<button id="chstart" style="background:transparent;color:var(--soft);min-height:36px;margin-top:6px">ابدأ التحدي من الأول</button>`:""}`;
+      ${day<=30?`<button id="chstart" style="background:transparent;color:var(--soft);min-height:36px;margin-top:6px">نبدأ من الأول</button>`:""}`;
       const te=$("chtask");if(te)te.textContent=task(cur);}
   }else if(v==="badges"){
     const B=BADGES();
     app.innerHTML=`<div class="top"><button class="back" data-go="plans">رجوع</button><h2>أوسمتنا</h2></div>
-    <div class="cdc"><div class="bignum">${B.filter(b=>b.ok).length}</div><p>وسام من ${B.length}</p></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${B.map(b=>`<div class="mem" style="text-align:center;${b.ok?"":"opacity:.45;filter:grayscale(1)"}"><div style="font-size:34px">${b.e}</div><b>${b.t}</b><small>${b.d}</small><small style="color:var(--soft)">${b.ok?"✓ اتفتح":b.n+" / "+b.goal}</small></div>`).join("")}</div>`;
+    <div class="cdc"><div class="bignum">${B.filter(b=>b.ok).length}</div><p>ذكرى حلوة لحد دلوقتي، والباقي مفاجآت هتتفتح لوحدها 🎁</p></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${B.map(b=>`<div class="mem" style="text-align:center;${b.ok?"":"opacity:.45;filter:grayscale(1)"}"><div style="font-size:34px">${b.e}</div><b>${b.t}</b><small>${b.d}</small><small style="color:var(--soft)">${b.ok?"✓ اتفتح":"🎁 هيتفتح لوحده"}</small></div>`).join("")}</div>`;
   }else if(v==="touch"){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">رجوع</button><h2>💗 لمسة لـ${OTHER()}</h2></div>
+    ${(()=>{const mt=O["tc:"+ME],sn=O["tcs:"+ME];if(!mt||!mt.at)return"";const seen=sn&&sn.at>=mt.at;return `<div class="mem" style="margin-bottom:10px"><small style="color:var(--soft)">آخر لمسة بعتها · ${fmtD(mt.at)}</small><b>${mt.sp?"🔥 سبايسي":H(mt.p)}</b><small style="font-weight:700;color:${seen?"var(--red)":"var(--soft)"}">${seen?"✓✓ "+OTHER()+" "+vb("شافتها","شافها")+" · "+fmtD(sn.seen):"✓ وصلت، لسه متشافتش"}</small></div>`})()}
     <p class="empty" style="margin-top:0">اختار جملة، وموبايل ${OTHER()} هيتهز ويطلعله قلوب.</p>
     <div class="tcgrid">${touchOpts().map((x,i)=>`<button data-tc="${i}">${x}</button>`).join("")}</div>
     <div class="subh">🍆🍑🫦 سبايسي</div><p class="empty" style="margin:0 0 8px">الإشعار بيوصل من غير الجملة، عشان محدش يشوفها على الشاشة. الجملة بتظهر لما ${OTHER()} ${vb("تفتح","يفتح")} بس.</p>
@@ -1310,8 +1313,9 @@ app.addEventListener("click",async e=>{
   if(t.dataset.kcdel){await del("kc:"+t.dataset.kcdel);return render()}
   if(t.id==="wbdset"){const d=$("wbdi").value;if(!d)return toast("اختار اليوم الأول");await put("wbd:",{d,by:ME,at:Date.now()});notify(ME+" "+(ME==="نسمة"?"حددت":"حدد")+" يوم فتح صندوق الفرح 💍");return render()}
   if(t.id==="wbadd"){const v=($("wbt").value||"").trim();if(!v)return toast("اكتب الرسالة الأول");await put("wb:"+newId("w"),{t:v.slice(0,3000),from:ME,at:Date.now()});($("wbt")||{}).value="";toast("اتحطت في الصندوق 💍");notify(ME+" "+(ME==="نسمة"?"حطت":"حط")+" رسالة في صندوق يوم الفرح 💍");return render()}
-  if(t.id==="chstart"){if((O["ch:"]||{}).at!=null&&!confirm("التحدي هيبدأ من اليوم الأول تاني. متأكد؟"))return;for(const k of Object.keys(O).filter(k=>k.startsWith("chd:")))await del(k);await put("ch:",{at:todayNum(),by:ME});notify(ME+" "+(ME==="نسمة"?"بدأت":"بدأ")+" تحدي 30 يوم 🌙");return render()}
-  if(t.dataset.chdo){const i=+t.dataset.chdo;await put("chd:"+i+":"+ME,{at:Date.now()});toast("برافو 👏");notify(ME+" "+(ME==="نسمة"?"خلصت":"خلص")+" مهمة اليوم "+i+" في التحدي");return render()}
+  if(t.id==="chstart"){if((O["ch:"]||{}).at!=null&&!confirm("هنبدأ الـ30 من الأول. متأكد؟"))return;for(const k of Object.keys(O).filter(k=>k.startsWith("chd:")))await del(k);await put("ch:",{at:todayNum(),by:ME});notify(ME+" "+(ME==="نسمة"?"بدأت":"بدأ")+" تحدي 30 يوم 🌙");return render()}
+  if(t.id==="backup"){try{const data={app:"qadetna",at:new Date().toISOString(),rows:O};const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="qadetna-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("اتحفظت النسخة ✓")}catch(e){toast("محصلش، جرب تاني")}return}
+  if(t.dataset.chdo){const i=+t.dataset.chdo;await put("chd:"+i+":"+ME,{at:Date.now()});toast("حلوة 💜");notify(ME+" "+(ME==="نسمة"?"عملت":"عمل")+" حاجة حلوة رقم "+i+" من الـ30 💜");return render()}
   if(t.dataset.chday){const i=+t.dataset.chday,s=(O["ch:"]||{}).at,day=todayNum()-s+1,pe=$("chpeek");if(pe)pe.textContent=i>day?"اليوم "+i+": هيتفتح بعدين 🔒":"اليوم "+i+": "+CHL[i-1].replace(/\{o\}/g,OTHER());return}
   if(t.id==="tcopen")return go({v:"touch"});
   if(t.dataset.tcs!=null){const p=SPICY[+t.dataset.tcs];await put("tc:"+ME,{p,sp:1,at:Date.now()});notify(ME+" "+(ME==="نسمة"?"بعتتلك":"بعتلك")+" لمسة 🔥");toast("وصلت 🔥");return go({v:"home"})}
