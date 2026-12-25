@@ -1371,7 +1371,7 @@ app.addEventListener("click",async e=>{
   if(t.dataset.xo!=null){xoMove(+t.dataset.xo);return render()}
   if(t.id==="xonew"){const st=xoState();put("xo",{b:"---------",t:st.w&&st.w!=="تعادل"?(st.w==="يوسف"?"نسمة":"يوسف"):(st.t),w:null,s:st.s,at:Date.now()});return render()}
 
-  if(t.id==="pinGo"){const pin=($("pin").value||"").trim();if(!/^\d{6,12}$/.test(pin))return toast("الرقم لازم يكون من 6 لـ 12 رقم");
+  if(t.id==="pinGo"){const pin=($("pin").value||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s+/g,"");if(!/^\d{6,12}$/.test(pin))return toast("الرقم لازم يكون من 6 لـ 12 رقم");
     if(!sb)return toast("مش متصل");t.disabled=true;const r=await deriveB(pin);const {data,error}=await sb.rpc("q_get",{p_room:r});t.disabled=false;
     if(error)return toast("مش قادر يوصل، جرب تاني");
     if((data||[]).some(x=>x.key==="init")){BROOM=r;LS.set("q_broom_"+ROOM,r);bconnect();bload();render();toast("اتفتح")}else{pinPending=r;render()}
