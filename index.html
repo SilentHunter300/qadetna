@@ -386,7 +386,7 @@ let state={v:"home",m:0,s:0,i:0};
 let cards={},extras=[],done={},live=null,sb=null,ch=null,online=false,peers=[];
 let ROOM=(location.hash.slice(1)||LS.get("q_room")||"").trim(),ME=LS.get("q_me")||"";
 let together=LS.get("q_together")!=="0";
-const REACTS=["♥","😍","🥹","😂","🔥"];
+const REACTS=["♥","😍","🥹","😂","🔥"];let mSpOpen="";
 let pres=[],ahDraft={},drawStrokes=[],drawCur=null,drawR=0,lrFlip={},lrIdx=0,bgf="الكل",whl="eat",clf="الفرح",spinning=false,mCode={},O={},wf="all",mOpen="",mPlain={},G={},BG={},bagN={2:{},3:{},4:{},5:{}},bprevN={},bprev=false,BROOM="",bcards={},bagree={},binit=false,bLoaded=false,chB=null,pinPending="";
 const CHL=["ابعت لـ{o} 3 حاجات بتحبها فيه", "قولوا لبعض أحلى ذكرى ليكم لحد دلوقتي", "كل واحد يرشّح للتاني حاجة يتفرج عليها", "مكالمة 10 دقايق عن أحلامكم بس", "ادعي لـ{o} دعوة بالاسم وقوله إنك دعيتله", "احكي لـ{o} موقف من طفولتك محدش يعرفه", "كل واحد يكتب 5 حاجات نفسه يعملها السنة دي", "ابعت صورة لحاجة شوفتها النهارده فكرتك بـ{o}", "قولوا لبعض إيه أكتر حاجة بتضايقكم بهدوء", "اختاروا أكلة تجربوها في أول خروجة جاية", "كل واحد يقول حاجة اتعلمها من التاني", "ابعت لـ{o} رسالة صوتية فيها كلمة حلوة", "اتكلموا عن شكل يومكم المثالي", "كل واحد يحط حاجة في برطمان الرسايل", "قولوا لبعض إزاي بتحبوا حد يواسيكم", "اقرأوا نفس الصفحة من القرآن واتكلموا عنها", "كل واحد يحكي عن أكتر حد أثّر فيه", "العبوا لعبة من قسم الألعاب", "اتفقوا على عادة صغيرة تعملوها سوا الأسبوع ده", "كل واحد يقول للتاني حاجة نفسه يسمعها أكتر", "احكوا عن أكتر يوم ضحكتوا فيه", "اكتبوا 3 حاجات في لستة نفسنا نعمل", "قولوا لبعض حلم بتخافوا تقولوه", "كل واحد يختار أغنية أو نشيد يعبّر عن الفترة دي", "اتكلموا عن الفلوس: بتصرفوا إزاي وبتحوشوا إزاي", "ابعت لـ{o} 3 أسباب إنك ممتن إنه في حياتك", "اتكلموا عن أهلكم وإيه اللي بتحبوه فيهم", "كل واحد يخطط خروجة صغيرة للتاني", "افتكروا أول كلام اتقال بينكم", "اكتبوا لبعض رسالة في صندوق يوم الفرح 💍"];
 const H=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -864,7 +864,7 @@ function render0(){
       ${m.reps.length?`<small style="color:var(--soft)">💬 ${m.reps.length} رد${newReps?` · <b style="color:var(--red)">${newReps} جديد</b>`:""}</small>`:""}
       ${m.hint?`<small data-mh="${m.id}"></small>`:""}
       ${plain!=null?`<div class="out" data-mo="${m.id}"></div>
-        ${!mine?`<div class="reacts">${REACTS.map(e=>`<button data-mreact="${m.id}|${e}" class="${re===e?"on":""}" aria-label="ريأكشن ${e}">${e}</button>`).join("")}</div>`:""}
+        ${!mine?`<div class="reacts">${REACTS.map(e=>`<button data-mreact="${m.id}|${e}" class="${re===e?"on":""}" aria-label="ريأكشن ${e}">${e}</button>`).join("")}<button data-mspx="${m.id}" class="${MOODS_SP.includes(re)?"on":""}" aria-label="ريأكشن سبايسي">🌶️</button></div>${mSpOpen===m.id?`<div class="reacts">${MOODS_SP.map(e=>`<button data-mreact="${m.id}|${e}" class="${re===e?"on":""}" aria-label="ريأكشن ${e}">${e}</button>`).join("")}</div>`:""}`:""}
         ${m.reps.length?`<div class="thr" style="display:grid;gap:8px;border-inline-start:3px solid var(--line);padding-inline-start:10px">${m.reps.map(x=>`<div style="background:var(--bg);border-radius:14px;padding:8px 10px;${x.from===ME?"":"border:1px solid var(--line)"}"><small style="color:var(--soft)">${x.from===ME?"إنت":x.from} · ${fmtD(x.at)}${x.from===ME?` <button data-mdel="${x.id}" style="background:transparent;color:var(--soft);min-height:0;padding:0 6px;font-size:12px">امسح</button>`:""}</small><p data-mo="${x.id}" style="margin:4px 0 0;white-space:pre-wrap"></p></div>`).join("")}</div>`:""}
         <textarea id="mrep-${m.id}" placeholder="اكتب رد… هيتقفل بنفس الرقم"></textarea><button class="go" data-mreply="${m.id}">ابعت الرد</button>
         <button class="alt" data-mclose="${m.id}" style="background:var(--bg)">اقفلها</button>`:
@@ -1292,6 +1292,7 @@ app.addEventListener("click",async e=>{
   if(t.id==="bgtsave"){await put("bgt:",{total:Math.max(0,+($("bgtot").value||0)),at:Date.now()});return render()}
   if(t.id==="gfsend"){const v=($("gft").value||"").trim();if(!v)return toast("اكتب حاجة الأول");const gid=state.g,st=gState(gid);await gStore(gid).put("ga:"+gid+":"+st.r+":"+ME,{a:v.slice(0,500),at:Date.now()});$("gft")?.blur();return render()}
   if(t.dataset.jemo){const ta=$("jt");if(ta){const st=ta.selectionStart??ta.value.length,en=ta.selectionEnd??st;ta.value=ta.value.slice(0,st)+t.dataset.jemo+ta.value.slice(en);const c=st+t.dataset.jemo.length;ta.focus();try{ta.setSelectionRange(c,c)}catch(x){}}return}
+  if(t.dataset.mspx){mSpOpen=mSpOpen===t.dataset.mspx?"":t.dataset.mspx;return render()}
   if(t.dataset.mde){const cur=O["md:"+ME]||{};await put("md:"+ME,{...cur,e:t.dataset.mde,at:Date.now()});return render()}
   if(t.id==="mdsave"){const cur=O["md:"+ME]||{};await put("md:"+ME,{...cur,t:($("mdt").value||"").trim().slice(0,140),at:Date.now()});$("mdt")?.blur();toast("اتحدث");notify(ME+": "+((O["md:"+ME]||{}).e||"")+" "+((O["md:"+ME]||{}).t||""));return render()}
   if(t.id==="jsend"){const v=($("jt").value||"").trim();if(!v)return toast("اكتب الرسالة الأول");await put("jar:"+newId("j"),{from:ME,to:OTHER(),t:v.slice(0,1000),at:Date.now()});($("jt")||{}).value="";$("jt")?.blur();toast("اتحطت في البرطمان 🫙");notify(ME+" "+(ME==="نسمة"?"حطت":"حط")+" رسالة جديدة في البرطمان 🫙");return render()}
@@ -1358,7 +1359,7 @@ app.addEventListener("click",async e=>{
   if(t.dataset.mtry){const id=t.dataset.mtry,m=O["msg:"+id],code=($("mc").value||"").trim();if(!m)return;
     try{mPlain[id]=await decMsg(m,code);mCode[id]=code;mOpen="";if(m.to===ME&&!O["mo:"+id]){put("mo:"+id,{at:Date.now()});notify(ME+" "+(ME==="نسمة"?"فتحت":"فتح")+" رسالتك ♥")}$("mc")&&$("mc")?.blur();render()}catch(err){toast("الرقم غلط")}return}
   if(t.dataset.mclose){const r=t.dataset.mclose;Object.keys(mPlain).forEach(k=>{if(mRoot(k)===r)delete mPlain[k]});delete mPlain[r];delete mCode[r];return render()}
-  if(t.dataset.mreact){const [id,e]=t.dataset.mreact.split("|");const cur=(O["mr:"+id]||{}).e;if(cur===e)await del("mr:"+id);else{await put("mr:"+id,{e,at:Date.now()});notify(ME+" "+(ME==="نسمة"?"ردت":"رد")+" على رسالتك "+e)}return render()}
+  if(t.dataset.mreact){const [id,e]=t.dataset.mreact.split("|");const cur=(O["mr:"+id]||{}).e;if(cur===e)await del("mr:"+id);else{await put("mr:"+id,{e,at:Date.now()});notify(ME+" "+(ME==="نسمة"?"ردت":"رد")+" على رسالتك "+(MOODS_SP.includes(e)?"🌶️":e))}return render()}
   if(t.dataset.mreply){const id=t.dataset.mreply,ta=$("mrep-"+id),text=(ta&&ta.value||"").trim(),code=mCode[id],m=O["msg:"+id],to=ME==="يوسف"?"نسمة":"يوسف";
     if(!text)return toast("اكتب الرد الأول");if(!code||!m)return toast("افتح الرسالة تاني");
     t.disabled=true;const enc=await encMsg(text.slice(0,3000),code);const rid="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
